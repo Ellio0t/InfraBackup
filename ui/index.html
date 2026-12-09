@@ -230,15 +230,90 @@
 
     .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-    .lang-select {
-      width: auto !important;
-      padding: 8px 12px !important;
-      border-radius: 999px !important;
-      border: 1px solid var(--border) !important;
-      background: var(--card) !important;
-      color: var(--text) !important;
-      font-size: 0.82rem !important;
+    /* CUSTOM LANGUAGE DROPDOWN */
+    .lang-dropdown {
+      position: relative;
+    }
+    .lang-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 500;
+      font-family: inherit;
       cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .lang-trigger:hover {
+      border-color: var(--border-strong);
+      background: var(--card-inner);
+    }
+    .lang-trigger .chev {
+      transition: transform 0.18s ease;
+      color: var(--muted);
+    }
+    .lang-dropdown.open .lang-trigger .chev {
+      transform: rotate(180deg);
+    }
+    .lang-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 170px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: var(--shadow);
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .lang-dropdown.open .lang-menu {
+      display: flex;
+      animation: fadeIn 0.14s ease;
+    }
+    .lang-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 8px 11px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-body);
+      font-size: 0.84rem;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.12s, color 0.12s;
+    }
+    .lang-opt:hover {
+      background: var(--hover-row);
+      color: var(--text);
+    }
+    .lang-opt.active {
+      background: var(--primary-glow);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .lang-code {
+      font-size: 0.72rem;
+      color: var(--dim);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .lang-opt.active .lang-code {
+      color: var(--primary);
     }
 
     .icon-btn {
@@ -630,16 +705,23 @@
       </div>
 
       <div class="topbar-actions">
-        <select id="langSelect" class="lang-select" onchange="setLang(this.value)" title="Language / Idioma">
-          <option value="en">English</option>
-          <option value="es">Español</option>
-          <option value="de">Deutsch</option>
-          <option value="fr">Français</option>
-          <option value="ru">Русский</option>
-          <option value="tr">Türkçe</option>
-          <option value="zh">简体中文</option>
-          <option value="hi">हिन्दी</option>
-        </select>
+        <div class="lang-dropdown" id="langDropdown">
+          <button type="button" class="lang-trigger" onclick="toggleLangMenu(event)" title="Language / Idioma">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--primary);"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span id="langCurrentLabel">Español</span>
+            <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="lang-menu" id="langMenu">
+            <button type="button" class="lang-opt" data-lang="en" onclick="selectLang('en')"><span>English</span><span class="lang-code">EN</span></button>
+            <button type="button" class="lang-opt" data-lang="es" onclick="selectLang('es')"><span>Español</span><span class="lang-code">ES</span></button>
+            <button type="button" class="lang-opt" data-lang="de" onclick="selectLang('de')"><span>Deutsch</span><span class="lang-code">DE</span></button>
+            <button type="button" class="lang-opt" data-lang="fr" onclick="selectLang('fr')"><span>Français</span><span class="lang-code">FR</span></button>
+            <button type="button" class="lang-opt" data-lang="ru" onclick="selectLang('ru')"><span>Русский</span><span class="lang-code">RU</span></button>
+            <button type="button" class="lang-opt" data-lang="tr" onclick="selectLang('tr')"><span>Türkçe</span><span class="lang-code">TR</span></button>
+            <button type="button" class="lang-opt" data-lang="zh" onclick="selectLang('zh')"><span>简体中文</span><span class="lang-code">ZH</span></button>
+            <button type="button" class="lang-opt" data-lang="hi" onclick="selectLang('hi')"><span>हिन्दी</span><span class="lang-code">HI</span></button>
+          </div>
+        </div>
 
         <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Cambiar tema Claro / Oscuro">
           <svg id="themeIconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
@@ -1364,9 +1446,33 @@
       return (I18N[currentLang] && I18N[currentLang][key]) || I18N.es[key] || key;
     }
 
+    const LANG_LABELS = {
+      en: 'English', es: 'Español', de: 'Deutsch', fr: 'Français',
+      ru: 'Русский', tr: 'Türkçe', zh: '简体中文', hi: 'हिन्दी'
+    };
+
+    function toggleLangMenu(e) {
+      e.stopPropagation();
+      document.getElementById('langDropdown').classList.toggle('open');
+    }
+
+    function selectLang(lang) {
+      document.getElementById('langDropdown').classList.remove('open');
+      setLang(lang);
+    }
+
+    document.addEventListener('click', (e) => {
+      const dd = document.getElementById('langDropdown');
+      if (dd && !dd.contains(e.target)) dd.classList.remove('open');
+    });
+
     function applyTranslations() {
       document.documentElement.lang = currentLang;
-      document.getElementById('langSelect').value = currentLang;
+      const lbl = document.getElementById('langCurrentLabel');
+      if (lbl) lbl.textContent = LANG_LABELS[currentLang] || 'Español';
+      document.querySelectorAll('#langMenu .lang-opt').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.lang === currentLang);
+      });
       document.querySelectorAll('[data-i18n]').forEach((el) => {
         el.textContent = t(el.dataset.i18n);
       });
