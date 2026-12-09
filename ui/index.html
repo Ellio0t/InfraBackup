@@ -763,6 +763,46 @@
               <tbody id="detailsTableBody"></tbody>
             </table>
           </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" data-i18n="guideTitle">Guía Rápida: Cómo funciona</h2>
+                <p class="card-sub" data-i18n="guideSub">4 pasos simples para proteger tus flujos sin filtrar claves</p>
+              </div>
+              <span class="pill pill-ok" data-i18n="guideBadge">Fácil &amp; Seguro</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;">
+              <div class="mini-card">
+                <div class="mini-icon ic-orange" style="font-weight:700;font-size:0.9rem;">1</div>
+                <div>
+                  <div class="device-name" data-i18n="g1Title">Configura tu .env local</div>
+                  <div class="mini-lbl" data-i18n="g1Desc">Ve a Configuración y pega tu URL de n8n, API Key y una frase maestra segura. Nada sale de tu PC.</div>
+                </div>
+              </div>
+              <div class="mini-card">
+                <div class="mini-icon ic-cobalt" style="font-weight:700;font-size:0.9rem;">2</div>
+                <div>
+                  <div class="device-name" data-i18n="g2Title">Separa Secretos de Flujos</div>
+                  <div class="mini-lbl" data-i18n="g2Desc">Tus claves y env vars van cifradas en backups/ (solo local). Los flujos limpios van a workflows/ (para GitHub).</div>
+                </div>
+              </div>
+              <div class="mini-card">
+                <div class="mini-icon ic-pink" style="font-weight:700;font-size:0.9rem;">3</div>
+                <div>
+                  <div class="device-name" data-i18n="g3Title">Escáner Anti-Fugas</div>
+                  <div class="mini-lbl" data-i18n="g3Desc">Si pegaste una API Key dentro de un nodo, el escáner bloquea ese flujo de GitHub y lo protege solo en tu bóveda.</div>
+                </div>
+              </div>
+              <div class="mini-card">
+                <div class="mini-icon ic-matrix" style="font-weight:700;font-size:0.9rem;">4</div>
+                <div>
+                  <div class="device-name" data-i18n="g4Title">Restaura sin Riesgos</div>
+                  <div class="mini-lbl" data-i18n="g4Desc">En Restaurar Flujos elige qué recuperar. Todos se importan inactivos (active: false) para no disparar nada por error.</div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="col-right">
@@ -985,7 +1025,12 @@
         btnSaveCfg: 'Guardar configuración', btnTestConn: 'Probar conexiones',
         scoreOpt: 'Óptimo', scoreMed: 'Medio', scoreAtt: 'Atención',
         active: 'Activo', pending: 'Pendiente', encrypted: 'Cifrado AES-256', localVault: 'Bóveda Local',
-        noSnapshots: 'No hay respaldos locales todavía.'
+        noSnapshots: 'No hay respaldos locales todavía.',
+        guideTitle: 'Guía Rápida: Cómo funciona', guideSub: '4 pasos simples para proteger tus flujos sin filtrar claves', guideBadge: 'Fácil & Seguro',
+        g1Title: '1. Configura tu .env local', g1Desc: 'Ve a Configuración y pega tu URL de n8n, API Key y frase maestra. Nada sale de tu PC.',
+        g2Title: '2. Separa Secretos de Flujos', g2Desc: 'Claves y env vars van cifradas en backups/ (solo local). Flujos limpios van a workflows/ (GitHub).',
+        g3Title: '3. Escáner Anti-Fugas', g3Desc: 'Si pegaste una API Key en un nodo, el escáner bloquea ese flujo de GitHub y lo resguarda en bóveda.',
+        g4Title: '4. Restaura sin Riesgos', g4Desc: 'Elige qué recuperar en Restaurar Flujos. Todo se importa inactivo (active: false).'
       },
       en: {
         navGroupGeneral: 'General', navOverview: 'Overview', navRestore: 'Restore Workflows', navVault: 'Vault & Snapshots',
@@ -1018,7 +1063,12 @@
         btnSaveCfg: 'Save settings', btnTestConn: 'Test connections',
         scoreOpt: 'Optimal', scoreMed: 'Medium', scoreAtt: 'Attention',
         active: 'Active', pending: 'Pending', encrypted: 'AES-256 Encrypted', localVault: 'Local Vault',
-        noSnapshots: 'No local backups yet.'
+        noSnapshots: 'No local backups yet.',
+        guideTitle: 'Quick Guide: How it works', guideSub: '4 simple steps to protect workflows without leaking keys', guideBadge: 'Easy & Safe',
+        g1Title: '1. Set up local .env', g1Desc: 'Go to Settings and enter your n8n URL, API Key and master passphrase. Nothing leaves your PC.',
+        g2Title: '2. Separate Secrets & Flows', g2Desc: 'Secrets stay encrypted in backups/ (local only). Clean workflows go to workflows/ (GitHub).',
+        g3Title: '3. Secret Leak Scanner', g3Desc: 'If an API Key is hardcoded in a node, the scanner blocks it from GitHub and keeps it in your vault.',
+        g4Title: '4. Safe Restore', g4Desc: 'Pick what to recover in Restore Workflows. Everything imports inactive (active: false).'
       },
       de: {
         navGroupGeneral: 'Allgemein', navOverview: 'Übersicht', navRestore: 'Workflows wiederherstellen', navVault: 'Tresor & Snapshots',
@@ -1051,7 +1101,12 @@
         btnSaveCfg: 'Speichern', btnTestConn: 'Verbindung testen',
         scoreOpt: 'Optimal', scoreMed: 'Mittel', scoreAtt: 'Achtung',
         active: 'Aktiv', pending: 'Ausstehend', encrypted: 'AES-256 Verschlüsselt', localVault: 'Lokaler Tresor',
-        noSnapshots: 'Noch keine lokalen Backups.'
+        noSnapshots: 'Noch keine lokalen Backups.',
+        guideTitle: 'Kurzanleitung: So funktioniert es', guideSub: '4 einfache Schritte zum Schutz ohne Schlüssel-Lecks', guideBadge: 'Einfach & Sicher',
+        g1Title: '1. Lokale .env einrichten', g1Desc: 'Gib n8n-URL, API-Key und Master-Passwort in Einstellungen ein. Nichts verlässt deinen PC.',
+        g2Title: '2. Geheimnisse & Flows trennen', g2Desc: 'Secrets liegen verschlüsselt in backups/. Bereinigte Flows gehen in workflows/ (GitHub).',
+        g3Title: '3. Anti-Leak-Scanner', g3Desc: 'Erkennt hartcodierte API-Keys in Nodes und blockiert den GitHub-Export automatisch.',
+        g4Title: '4. Sicheres Wiederherstellen', g4Desc: 'Alle importierten Workflows bleiben inaktiv (active: false), um Fehler zu vermeiden.'
       },
       fr: {
         navGroupGeneral: 'Général', navOverview: 'Aperçu', navRestore: 'Restaurer les flux', navVault: 'Coffre & Snapshots',
@@ -1084,7 +1139,12 @@
         btnSaveCfg: 'Enregistrer', btnTestConn: 'Tester les connexions',
         scoreOpt: 'Optimal', scoreMed: 'Moyen', scoreAtt: 'Attention',
         active: 'Actif', pending: 'En attente', encrypted: 'Chiffré AES-256', localVault: 'Coffre Local',
-        noSnapshots: 'Aucune sauvegarde locale.'
+        noSnapshots: 'Aucune sauvegarde locale.',
+        guideTitle: 'Guide Rapide : Fonctionnement', guideSub: '4 étapes simples pour protéger vos flux sans fuite de clés', guideBadge: 'Simple & Sûr',
+        g1Title: '1. Configurez votre .env', g1Desc: 'Saisissez URL n8n, clé API et phrase secrète dans Paramètres. Tout reste sur votre PC.',
+        g2Title: '2. Séparez Secrets & Flux', g2Desc: 'Les secrets restent chiffrés dans backups/. Les flux nettoyés vont dans workflows/ (GitHub).',
+        g3Title: '3. Scanner Anti-Fuites', g3Desc: 'Si une clé API est collée dans un nœud, le scanner bloque l\'export GitHub automatiquement.',
+        g4Title: '4. Restauration Sûre', g4Desc: 'Choisissez les flux à restaurer : ils sont toujours importés inactifs (active: false).'
       },
       ru: {
         navGroupGeneral: 'Основное', navOverview: 'Обзор', navRestore: 'Восстановить', navVault: 'Хранилище',
@@ -1117,7 +1177,12 @@
         btnSaveCfg: 'Сохранить', btnTestConn: 'Проверить связь',
         scoreOpt: 'Отлично', scoreMed: 'Средне', scoreAtt: 'Внимание',
         active: 'Активен', pending: 'Ожидание', encrypted: 'AES-256', localVault: 'Локальный сейф',
-        noSnapshots: 'Локальных копий пока нет.'
+        noSnapshots: 'Локальных копий пока нет.',
+        guideTitle: 'Краткое руководство', guideSub: '4 простых шага для защиты воркфлоу без утечки ключей', guideBadge: 'Просто и безопасно',
+        g1Title: '1. Настройте .env', g1Desc: 'Укажите URL n8n, API-ключ и мастер-пароль в Настройках. Данные не покидают ПК.',
+        g2Title: '2. Разделите секреты и потоки', g2Desc: 'Секреты шифруются в backups/. Очищенные потоки идут в workflows/ для GitHub.',
+        g3Title: '3. Сканер утечек', g3Desc: 'Если в узле найден API-ключ, сканер блокирует его отправку в GitHub.',
+        g4Title: '4. Безопасный откат', g4Desc: 'Импортированные воркфлоу всегда отключены (active: false) для безопасности.'
       },
       tr: {
         navGroupGeneral: 'Genel', navOverview: 'Genel Bakış', navRestore: 'Akışları Geri Yükle', navVault: 'Kasa & Anlık Görüntüler',
@@ -1150,7 +1215,12 @@
         btnSaveCfg: 'Ayarları kaydet', btnTestConn: 'Bağlantıyı test et',
         scoreOpt: 'Mükemmel', scoreMed: 'Orta', scoreAtt: 'Dikkat',
         active: 'Aktif', pending: 'Beklemede', encrypted: 'AES-256 Şifreli', localVault: 'Yerel Kasa',
-        noSnapshots: 'Henüz yerel yedek yok.'
+        noSnapshots: 'Henüz yerel yedek yok.',
+        guideTitle: 'Hızlı Rehber: Nasıl Çalışır?', guideSub: 'Anahtar sızdırmadan akışlarınızı korumak için 4 adım', guideBadge: 'Kolay & Güvenli',
+        g1Title: '1. Yerel .env Ayarlayın', g1Desc: 'Ayarlar\'da n8n URL, API Anahtarı ve ana parolanızı girin. Veriler PC\'nizde kalır.',
+        g2Title: '2. Sırları ve Akışları Ayırın', g2Desc: 'Sırlar backups/ içinde şifrelenir. Temiz akışlar GitHub için workflows/ klasörüne gider.',
+        g3Title: '3. Sızıntı Tarayıcısı', g3Desc: 'Bir düğümde API anahtarı varsa tarayıcı GitHub aktarımını otomatik engeller.',
+        g4Title: '4. Güvenli Geri Yükleme', g4Desc: 'Geri yüklenen tüm akışlar güvenlik için pasif (active: false) olarak gelir.'
       },
       zh: {
         navGroupGeneral: '常规', navOverview: '概览', navRestore: '恢复工作流', navVault: '保险库与快照',
@@ -1183,7 +1253,12 @@
         btnSaveCfg: '保存配置', btnTestConn: '测试连接',
         scoreOpt: '极佳', scoreMed: '中等', scoreAtt: '需注意',
         active: '已启用', pending: '待配置', encrypted: 'AES-256 已加密', localVault: '本地保险库',
-        noSnapshots: '暂无本地备份。'
+        noSnapshots: '暂无本地备份。',
+        guideTitle: '快速指南：工作原理', guideSub: '4 个简单步骤安全备份工作流，防止密钥泄露', guideBadge: '简单安全',
+        g1Title: '1. 配置本地 .env', g1Desc: '在设置中输入 n8n URL、API Key 和主密码，所有凭据仅保留在本地电脑。',
+        g2Title: '2. 分离密钥与工作流', g2Desc: '密钥加密保存在 backups/；脱敏后的工作流导出到 workflows/ 供 GitHub 同步。',
+        g3Title: '3. 防泄露扫描器', g3Desc: '若节点中硬编码了 API Key，扫描器会自动阻止其导出到 GitHub。',
+        g4Title: '4. 安全恢复', g4Desc: '恢复的工作流默认保持停用状态 (active: false)，防止误触发。'
       },
       hi: {
         navGroupGeneral: 'सामान्य', navOverview: 'सारांश', navRestore: 'फ़्लो पुनर्स्थापित करें', navVault: 'वॉल्ट और स्नैपशॉट',
@@ -1216,7 +1291,12 @@
         btnSaveCfg: 'सेटिंग्स सहेजें', btnTestConn: 'कनेक्शन जांचें',
         scoreOpt: 'उत्तम', scoreMed: 'मध्यम', scoreAtt: 'ध्यान दें',
         active: 'सक्रिय', pending: 'लंबित', encrypted: 'AES-256 एन्क्रिप्टेड', localVault: 'स्थानीय वॉल्ट',
-        noSnapshots: 'अभी कोई स्थानीय बैकअप नहीं है।'
+        noSnapshots: 'अभी कोई स्थानीय बैकअप नहीं है।',
+        guideTitle: 'त्वरित गाइड: यह कैसे काम करता है', guideSub: 'कुंजी लीक किए बिना फ़्लो सुरक्षित करने के 4 आसान चरण', guideBadge: 'आसान और सुरक्षित',
+        g1Title: '1. स्थानीय .env सेट करें', g1Desc: 'सेटिंग्स में अपना n8n URL, API Key और मास्टर पासफ़्रेज़ डालें। डेटा आपके पीसी पर रहता है।',
+        g2Title: '2. सीक्रेट और फ़्लो अलग करें', g2Desc: 'सीक्रेट backups/ में एन्क्रिप्ट होते हैं। साफ़ फ़्लो GitHub के लिए workflows/ में जाते हैं।',
+        g3Title: '3. लीक स्कैनर', g3Desc: 'यदि किसी नोड में API Key मिलती है, तो स्कैनर उसे GitHub पर जाने से रोक देता है।',
+        g4Title: '4. सुरक्षित पुनर्स्थापना', g4Desc: 'सभी पुनर्स्थापित फ़्लो सुरक्षा के लिए निष्क्रिय (active: false) रहते हैं।'
       }
     };
 
