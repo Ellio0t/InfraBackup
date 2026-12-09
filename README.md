@@ -69,3 +69,36 @@ npm test
 - **Escáner anti-secretos:** bloquea tokens OpenAI/Stripe, GitHub, Slack, Google, AWS, JWT, Bearer, Basic Auth, Telegram, claves privadas y URLs de BD con contraseña; ignora expresiones seguras de n8n (`={{ $env.MI_CLAVE }}`).
 - **Restauración segura:** workflows siempre importados inactivos (`active: false`), *diff* previo en Render y bloqueo anti-sobrescritura accidental en Supabase.
 - **Logs enmascarados:** las credenciales en URLs o errores se redactan automáticamente.
+
+---
+
+## Conectar tu Dominio Propio (Uso Personal Privado)
+
+Si quieres acceder a tu bóveda desde un dominio propio (ej. `https://backup.tudominio.com`) sin modificar el proyecto público ni abrir puertos en tu router:
+
+### 1. Crea tu instancia personal separada
+```powershell
+git clone https://github.com/Ellio0t/InfraBackup.git NodyVault
+cd NodyVault
+git remote rename origin upstream
+git remote set-url --push upstream no_push
+```
+*(Así podrás actualizar con `git pull upstream main` sin riesgo de subir datos personales al repo público).*
+
+### 2. Configura tu dominio desde el portal (3 pasos)
+Abre el panel (`npm run ui`), ve a la pestaña **Dominio Propio** y escribe tu subdominio:
+1. **Instala `cloudflared`** (solo la primera vez):
+   ```powershell
+   winget install Cloudflare.cloudflared
+   ```
+2. **Inicia sesión y crea el túnel** (copia los comandos generados en la UI):
+   ```powershell
+   cloudflared tunnel login
+   cloudflared tunnel create infrabackup
+   cloudflared tunnel route dns infrabackup backup.tudominio.com
+   ```
+3. **Protege el acceso con Cloudflare Access (obligatorio antes de usar el dominio):**
+   En **Cloudflare Zero Trust → Access → Applications → Add an application (Self-hosted)**, agrega `backup.tudominio.com` y crea una política que permita **únicamente tu correo electrónico**.
+4. Haz clic en **Crear lanzador `Abrir-Con-Dominio.bat`** en la UI. Cada vez que lo abras, levantará el portal y el túnel cifrado automáticamente.
+
+> **¿Prefieres un VPS 24/7?** La pestaña **Dominio Propio** también genera el `Caddyfile` listo con HTTPS automático y `basicauth` apuntando a `127.0.0.1:4321`.

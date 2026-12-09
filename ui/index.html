@@ -1653,12 +1653,6 @@
     function renderStatus(s) {
       lastStatus = s;
       const banners = [];
-      if (!s.envExists) {
-        banners.push(`<div class="banner banner-info">
-          <div><strong>.env:</strong> ${t('settingsSub')}</div>
-          <button class="btn btn-primary" onclick="switchTab('settings')">${t('navSettings')}</button>
-        </div>`);
-      }
       if (s.config.weakPassphrase) {
         banners.push(`<div class="banner banner-warn">
           <div><strong>BACKUP_PASSPHRASE:</strong> ${t('lblPass')}</div>
