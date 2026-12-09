@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InfraBackup — NodyFlow Security &amp; Hybrid Vault</title>
+  <style>
+    :root {
+      --primary: #FF7A45;
+      --primary-hover: #ff6426;
+      --primary-glow: rgba(255, 122, 69, 0.25);
+      --cobalt: #007FFF;
+      --matrix: #00FF41;
+      --warn: #F59E0B;
+      --err: #FF453A;
+      --radius: 16px;
+      --radius-sm: 12px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #181818;
+      --sidebar: #141414;
+      --card: #212223;
+      --card-inner: #28292b;
+      --input: #181818;
+      --border: #333333;
+      --border-strong: #454545;
+      --text: #FFFFFF;
+      --text-body: #D4D4D4;
+      --muted: #9E9E9E;
+      --dim: #858585;
+      --ok: #00FF94;
+      --ok-text: #00FF94;
+      --ok-bg: rgba(0, 255, 148, 0.12);
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --err-bg: rgba(255, 69, 58, 0.14);
+      --hover-row: rgba(255, 255, 255, 0.04);
+      --code-bg: rgba(255, 255, 255, 0.08);
+      --pre-bg: #121212;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    html[data-theme="light"] {
+      --bg: #F8F9FA;
+      --sidebar: #FFFFFF;
+      --card: #FFFFFF;
+      --card-inner: #F1F5F9;
+      --input: #FFFFFF;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-body: #1E293B;
+      --muted: #64748B;
+      --dim: #64748B;
+      --ok: #16A34A;
+      --ok-text: #15803D;
+      --ok-bg: rgba(22, 163, 74, 0.12);
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --err-bg: rgba(255, 69, 58, 0.12);
+      --hover-row: rgba(15, 23, 42, 0.04);
+      --code-bg: rgba(15, 23, 42, 0.06);
+      --pre-bg: #F1F5F9;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text-body);
+      min-height: 100vh;
+      display: flex;
+      line-height: 1.45;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 248px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      flex-shrink: 0;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 10px 20px;
+      font-size: 1.22rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .brand span.accent { color: var(--primary); }
+
+    .nav-group-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--dim);
+      padding: 14px 12px 6px;
+      font-weight: 600;
+    }
+
+    .nav { display: flex; flex-direction: column; gap: 4px; }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      padding: 10px 13px;
+      border: none;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+    .nav-btn:hover { background: var(--hover-row); color: var(--text); }
+    .nav-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px var(--primary-glow);
+    }
+
+    .sidebar-card {
+      background: linear-gradient(160deg, rgba(255, 122, 69, 0.14), transparent);
+      border: 1px solid rgba(255, 122, 69, 0.3);
+      border-radius: var(--radius);
+      padding: 15px 14px;
+      text-align: center;
+    }
+    .sidebar-card-icon {
+      width: 36px;
+      height: 36px;
+      margin: 0 auto 8px;
+      border-radius: 10px;
+      background: rgba(255, 122, 69, 0.18);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+    }
+    .sidebar-card p { margin: 0 0 10px; font-size: 0.78rem; color: var(--muted); }
+    .sidebar-card button {
+      background: transparent;
+      border: none;
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    /* MAIN SHELL */
+    .shell {
+      flex: 1;
+      padding: 20px 26px 40px;
+      max-width: 1340px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .user-greet { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--cobalt));
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .greet-title { font-size: 0.98rem; font-weight: 600; color: var(--text); }
+    .greet-sub { font-size: 0.78rem; color: var(--muted); }
+
+    .search-box {
+      flex: 1;
+      max-width: 340px;
+      min-width: 200px;
+      position: relative;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--dim);
+      pointer-events: none;
+    }
+    .search-box input,
+    .search-box input[type="text"] {
+      width: 100%;
+      padding: 10px 16px 10px 42px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-family: inherit;
+    }
+    .search-box input:focus { outline: none; border-color: var(--primary); }
+
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .lang-select {
+      width: auto !important;
+      padding: 8px 12px !important;
+      border-radius: 999px !important;
+      border: 1px solid var(--border) !important;
+      background: var(--card) !important;
+      color: var(--text) !important;
+      font-size: 0.82rem !important;
+      cursor: pointer;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .icon-btn:hover { color: var(--text); border-color: var(--border-strong); }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.16s ease;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px var(--primary-glow);
+    }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-secondary {
+      background: var(--card-inner);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-secondary:hover { border-color: var(--border-strong); }
+    .btn-danger {
+      background: var(--err-bg);
+      border-color: rgba(255, 69, 58, 0.35);
+      color: var(--err);
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    /* BENTO GRID */
+    .bento {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 18px;
+      align-items: start;
+    }
+    .col-left, .col-right { display: flex; flex-direction: column; gap: 18px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .card-title { margin: 0; font-size: 1rem; font-weight: 600; color: var(--text); }
+    .card-sub { margin: 3px 0 0; font-size: 0.82rem; color: var(--muted); }
+
+    .chip-select {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-family: inherit;
+    }
+
+    /* 5 MINI METRIC CARDS */
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .mini-card {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.15s;
+    }
+    .mini-card:hover { border-color: var(--border-strong); }
+    .mini-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+    }
+    .ic-orange { background: var(--primary); }
+    .ic-cobalt { background: var(--cobalt); }
+    .ic-pink { background: #EA4C89; }
+    .ic-matrix { background: #10B981; }
+    .ic-slate { background: #64748B; }
+
+    .mini-val { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; color: var(--text); }
+    .mini-lbl { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+    /* GAUGE CARD */
+    .gauge-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 0 4px;
+      position: relative;
+    }
+    .gauge-center {
+      margin-top: -72px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .gauge-caption { font-size: 0.76rem; color: var(--muted); }
+    .gauge-score { font-size: 2rem; font-weight: 700; line-height: 1.15; color: var(--text); }
+    .gauge-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .gauge-scale {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 24px;
+      font-size: 0.74rem;
+      color: var(--dim);
+    }
+
+    /* CHART & DONUT */
+    .chart-wrap { width: 100%; overflow: hidden; }
+    .donut-layout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .legend { display: flex; flex-direction: column; gap: 9px; font-size: 0.82rem; }
+    .legend-row { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+    .legend-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+    /* TABLE & DEVICE LIST */
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 500;
+      padding: 8px 10px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+    td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-body);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .device-list { display: flex; flex-direction: column; gap: 10px; }
+    .device-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .device-left { display: flex; align-items: center; gap: 10px; }
+    .device-ic {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--code-bg);
+      display: grid;
+      place-items: center;
+      color: var(--text);
+    }
+    .device-name { font-size: 0.84rem; font-weight: 600; color: var(--text); }
+    .device-sub { font-size: 0.74rem; color: var(--muted); }
+
+    /* PILLS & BANNERS */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .pill-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); }
+    .pill-err { background: var(--err-bg); color: var(--err); }
+    .pill-muted { background: var(--code-bg); color: var(--muted); }
+
+    .banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 0.86rem;
+      border: 1px solid transparent;
+      flex-wrap: wrap;
+    }
+    .banner-info { background: rgba(0, 127, 255, 0.12); border-color: rgba(0, 127, 255, 0.35); color: var(--text); }
+    .banner-warn { background: var(--warn-bg); border-color: rgba(245, 158, 11, 0.35); color: var(--text); }
+    .banner-err { background: var(--err-bg); border-color: rgba(255, 69, 58, 0.35); color: var(--text); }
+    .banner-ok { background: var(--ok-bg); border-color: rgba(0, 255, 148, 0.35); color: var(--text); }
+
+    /* TABS */
+    .tab-panel { display: none; animation: fadeIn 0.18s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* FORMS & WORKFLOW LIST */
+    .section-group {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .section-group h3 { margin: 0 0 12px; font-size: 0.92rem; color: var(--primary); }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    label.field-label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; }
+    input[type="text"], input[type="password"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
+
+    .wf-list {
+      max-height: 360px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--input);
+      margin: 12px 0;
+    }
+    .wf-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .wf-item:hover { background: var(--hover-row); }
+    .wf-item:last-child { border-bottom: none; }
+    .wf-left { display: flex; align-items: center; gap: 10px; }
+    .wf-left input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primary); }
+
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--primary);
+      color: var(--text);
+      padding: 11px 15px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      box-shadow: var(--shadow);
+    }
+    .toast.ok { border-left-color: var(--ok); }
+    .toast.err { border-left-color: var(--err); }
+
+    code { background: var(--code-bg); padding: 2px 6px; border-radius: 5px; font-size: 0.82em; }
+    pre { background: var(--pre-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; overflow-x: auto; font-size: 0.78rem; color: var(--text-body); }
+
+    @media (max-width: 1100px) {
+      .bento { grid-template-columns: 1fr; }
+      .mini-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+    }
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; }
+      .sidebar-card { display: none; }
+      .shell { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF7A45" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <div>Infra<span class="accent">Backup</span></div>
+      </div>
+
+      <div class="nav-group-label" data-i18n="navGroupGeneral">General</div>
+      <nav class="nav">
+        <button class="nav-btn active" data-tab="overview" onclick="switchTab('overview')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span data-i18n="navOverview">Resumen</span>
+        </button>
+        <button class="nav-btn" data-tab="restore" onclick="switchTab('restore')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          <span data-i18n="navRestore">Restaurar Flujos</span>
+        </button>
+        <button class="nav-btn" data-tab="vault" onclick="switchTab('vault')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span data-i18n="navVault">Bóveda &amp; Snapshots</span>
+        </button>
+      </nav>
+
+      <div class="nav-group-label" data-i18n="navGroupCloud">Seguridad &amp; Nube</div>
+      <nav class="nav">
+        <button class="nav-btn" data-tab="automation" onclick="switchTab('automation')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span data-i18n="navAutomation">Backup 24/7 GitHub</span>
+        </button>
+      </nav>
+
+      <div class="nav-group-label" data-i18n="navGroupSystem">Sistema</div>
+      <nav class="nav">
+        <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span data-i18n="navSettings">Configuración</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="sidebar-card">
+      <div class="sidebar-card-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <p data-i18n="sidebarVaultHint">Bóveda local cifrada AES-256-GCM en 127.0.0.1</p>
+      <button onclick="switchTab('automation')" data-i18n="sidebarCta">Activar Sync 24/7 →</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="shell">
+    <header class="topbar">
+      <div class="user-greet">
+        <div class="avatar">NF</div>
+        <div>
+          <div class="greet-title" data-i18n="topbarTitle">Bóveda Híbrida NodyFlow</div>
+          <div class="greet-sub" data-i18n="topbarSub">La seguridad es un proceso, no un producto · 100 % Local</div>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="globalSearch" type="text" data-i18n-placeholder="searchPlaceholder" placeholder="Buscar flujo para restaurar..." oninput="onGlobalSearch(this.value)" />
+      </div>
+
+      <div class="topbar-actions">
+        <select id="langSelect" class="lang-select" onchange="setLang(this.value)" title="Language / Idioma">
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="de">Deutsch</option>
+          <option value="fr">Français</option>
+          <option value="ru">Русский</option>
+          <option value="tr">Türkçe</option>
+          <option value="zh">简体中文</option>
+          <option value="hi">हिन्दी</option>
+        </select>
+
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Cambiar tema Claro / Oscuro">
+          <svg id="themeIconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="themeIconMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <button class="icon-btn" onclick="testConnections()" data-i18n-title="btnTestTitle" title="Probar conexiones">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </button>
+
+        <button class="btn btn-primary" onclick="runBackup('all', this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="btnBackupAll">Respaldar Todo</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="securityBanners"></div>
+
+    <!-- TAB: OVERVIEW -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="bento">
+        <div class="col-left">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title" data-i18n="cardBackupStatus">Estado del Respaldo</h2>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button class="btn btn-secondary" style="padding:6px 12px;font-size:0.78rem;" onclick="runBackup('n8n', this)">n8n</button>
+                <button class="btn btn-secondary" style="padding:6px 12px;font-size:0.78rem;" onclick="runBackup('render', this)">Render</button>
+                <button class="btn btn-secondary" style="padding:6px 12px;font-size:0.78rem;" onclick="runBackup('supabase', this)">Supabase</button>
+              </div>
+            </div>
+
+            <div class="mini-grid">
+              <div class="mini-card">
+                <div class="mini-icon ic-orange">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
+                </div>
+                <div>
+                  <div class="mini-val" id="mTotalWf">0</div>
+                  <div class="mini-lbl" data-i18n="mTotalWf">Flujos en n8n</div>
+                </div>
+              </div>
+
+              <div class="mini-card">
+                <div class="mini-icon ic-cobalt">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                </div>
+                <div>
+                  <div class="mini-val" id="mGitClean">0</div>
+                  <div class="mini-lbl" data-i18n="mGitClean">GitHub-Safe</div>
+                </div>
+              </div>
+
+              <div class="mini-card">
+                <div class="mini-icon ic-pink">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+                <div>
+                  <div class="mini-val" id="mBlocked">0</div>
+                  <div class="mini-lbl" data-i18n="mBlocked">Fugas Bloqueadas</div>
+                </div>
+              </div>
+
+              <div class="mini-card">
+                <div class="mini-icon ic-matrix">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                </div>
+                <div>
+                  <div class="mini-val" id="mSnapshots">0</div>
+                  <div class="mini-lbl" data-i18n="mSnapshots">Snapshots .enc</div>
+                </div>
+              </div>
+
+              <div class="mini-card">
+                <div class="mini-icon ic-slate">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                </div>
+                <div>
+                  <div class="mini-val" id="mVaultCov">0/3</div>
+                  <div class="mini-lbl" data-i18n="mVaultCov">Capas Bóveda</div>
+                </div>
+              </div>
+            </div>
+            <div id="backupOutput"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" data-i18n="cardActivity">Actividad de Respaldos</h2>
+                <p class="card-sub" data-i18n="cardActivitySub">Historial reciente de snapshots cifrados en tu equipo</p>
+              </div>
+              <span class="chip-select" data-i18n="chipLast10">Últimos 10 snapshots</span>
+            </div>
+            <div class="chart-wrap" id="activityChart"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" data-i18n="cardDetails">Detalles de Bóveda y Exportación</h2>
+                <p class="card-sub" data-i18n="cardDetailsSub">Últimos snapshots guardados localmente</p>
+              </div>
+              <button class="chip-select" style="cursor:pointer;" onclick="switchTab('vault')" data-i18n="btnViewAll">Ver todos →</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="thSnapshot">Fecha / Snapshot</th>
+                  <th data-i18n="thLayer">Capa</th>
+                  <th data-i18n="thStatus">Estado</th>
+                  <th data-i18n="thPath">Ubicación</th>
+                </tr>
+              </thead>
+              <tbody id="detailsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="col-right">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title" data-i18n="cardScore">Security Score</h2>
+              <span class="pill pill-muted">0–100</span>
+            </div>
+            <div class="gauge-wrap">
+              <svg width="240" height="135" viewBox="0 0 240 135">
+                <defs>
+                  <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#FF453A"/>
+                    <stop offset="50%" stop-color="#FF7A45"/>
+                    <stop offset="100%" stop-color="#00FF94"/>
+                  </linearGradient>
+                </defs>
+                <path d="M 24 120 A 96 96 0 0 1 216 120" fill="none" stroke="var(--border)" stroke-width="18" stroke-linecap="round"/>
+                <path id="gaugeArc" d="M 24 120 A 96 96 0 0 1 216 120" fill="none" stroke="url(#gaugeGrad)" stroke-width="18" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"/>
+              </svg>
+              <div class="gauge-center">
+                <div class="gauge-caption" data-i18n="gaugeCaption">Protección</div>
+                <div class="gauge-score" id="scoreNum">0</div>
+                <span class="gauge-badge pill-warn" id="scoreBadge">Evaluando</span>
+              </div>
+              <div class="gauge-scale"><span>0</span><span>100</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title" data-i18n="cardCoverage">Cobertura por Capa</h2>
+            </div>
+            <div class="donut-layout">
+              <div class="legend">
+                <div class="legend-row"><span class="legend-dot" style="background:var(--primary)"></span> n8n Workflows</div>
+                <div class="legend-row"><span class="legend-dot" style="background:var(--cobalt)"></span> Render Env Vars</div>
+                <div class="legend-row"><span class="legend-dot" style="background:#10B981"></span> Supabase DB</div>
+                <div class="legend-row"><span class="legend-dot" style="background:#EA4C89"></span> GitHub 24/7</div>
+              </div>
+              <svg width="118" height="118" viewBox="0 0 120 120" id="donutSvg">
+                <circle cx="60" cy="60" r="44" fill="none" stroke="var(--border)" stroke-width="14"/>
+                <text x="60" y="57" text-anchor="middle" fill="var(--muted)" font-size="10" data-i18n="donutLabel">Cobertura</text>
+                <text x="60" y="73" text-anchor="middle" fill="var(--text)" font-size="16" font-weight="700" id="donutPct">0%</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title" data-i18n="cardServices">Servicios &amp; Guardrails</h2>
+            </div>
+            <div class="device-list" id="servicesList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: RESTORE -->
+    <section id="tab-restore" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" data-i18n="restoreTitle">Restaurar Flujos hacia n8n</h2>
+            <p class="card-sub" data-i18n="restoreSub">Importación segura vía API: todos los flujos entran en estado active: false.</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <select id="restoreSource" style="max-width:260px;" onchange="loadWorkflows()">
+            <option value="workflows" data-i18n="optWorkflows">Carpeta workflows/ (GitHub-safe)</option>
+            <option value="vault" data-i18n="optVault">Bóveda local cifrada (.enc)</option>
+          </select>
+          <input id="wfSearch" type="text" style="flex:1;min-width:200px;" data-i18n-placeholder="filterPlaceholder" placeholder="Filtrar por nombre o ID..." oninput="filterWorkflows()" />
+          <button class="btn btn-secondary" onclick="loadWorkflows()" data-i18n="btnReload">Recargar</button>
+          <button class="btn btn-secondary" onclick="toggleAllWf(true)" data-i18n="btnCheckAll">Marcar todos</button>
+          <button class="btn btn-secondary" onclick="toggleAllWf(false)" data-i18n="btnUncheckAll">Ninguno</button>
+        </div>
+        <div id="wfList" class="wf-list"></div>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="restoreSelectedWorkflows(this)" data-i18n="btnRestoreSelected">Restaurar seleccionados en n8n</button>
+          <span id="wfSelectedCount" style="font-size:0.84rem;color:var(--muted);"></span>
+        </div>
+        <div id="restoreOutput"></div>
+      </div>
+    </section>
+
+    <!-- TAB: VAULT -->
+    <section id="tab-vault" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" data-i18n="vaultTitle">Snapshots en Bóveda Local</h2>
+            <p class="card-sub" data-i18n="vaultSub">Copias históricas cifradas con AES-256-GCM en backups/snapshots/.</p>
+          </div>
+        </div>
+        <div id="vaultSnapshotsList"></div>
+      </div>
+    </section>
+
+    <!-- TAB: AUTOMATION -->
+    <section id="tab-automation" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" data-i18n="autoTitle">Backup Automático 24/7 con GitHub Actions</h2>
+            <p class="card-sub" data-i18n="autoSub">Sincroniza tus workflows sanitizados cada madrugada aunque tu PC esté apagada.</p>
+          </div>
+          <span id="actionBadge" class="pill pill-muted">Pendiente</span>
+        </div>
+        <div class="section-group">
+          <h3 data-i18n="autoStepsTitle">Pasos rápidos</h3>
+          <p style="font-size:0.86rem;color:var(--muted);margin:0 0 8px;" data-i18n="autoStep1">1. Haz clic en Generar GitHub Action para crear .github/workflows/n8n-hybrid-backup.yml.</p>
+          <p style="font-size:0.86rem;color:var(--muted);margin:0 0 8px;" data-i18n="autoStep2">2. Sube el proyecto a un repositorio privado en GitHub (.env y backups/ están protegidos en .gitignore).</p>
+          <p style="font-size:0.86rem;color:var(--muted);margin:0;" data-i18n="autoStep3">3. Configura los Secrets N8N_BASE_URL, N8N_API_KEY y BACKUP_PASSPHRASE en GitHub.</p>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;">
+          <button class="btn btn-primary" onclick="generateAction(this)" data-i18n="btnGenAction">Generar GitHub Action</button>
+          <span id="actionStatus" style="font-size:0.84rem;color:var(--muted);"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: SETTINGS -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" data-i18n="settingsTitle">Configuración Local (.env)</h2>
+            <p class="card-sub" data-i18n="settingsSub">Las claves nunca salen de tu equipo. Los campos secretos vacíos mantienen su valor actual.</p>
+          </div>
+        </div>
+
+        <div class="section-group">
+          <h3 data-i18n="secMasterKey">Clave Maestra (Obligatoria)</h3>
+          <div class="form-grid">
+            <div>
+              <label class="field-label" data-i18n="lblPass">BACKUP_PASSPHRASE (mínimo 16 caracteres)</label>
+              <input id="cfg_pass" type="password" placeholder="••••••••••••" />
+            </div>
+          </div>
+        </div>
+
+        <div class="section-group">
+          <h3>n8n (Workflows)</h3>
+          <div class="form-grid">
+            <div>
+              <label class="field-label">N8N_BASE_URL</label>
+              <input id="cfg_n8n_url" type="text" placeholder="https://mi-n8n.onrender.com" />
+            </div>
+            <div>
+              <label class="field-label">N8N_API_KEY</label>
+              <input id="cfg_n8n_key" type="password" placeholder="••••••••••••" />
+            </div>
+          </div>
+        </div>
+
+        <div class="section-group">
+          <h3 data-i18n="secOptional">Render &amp; Supabase (Opcional — solo bóveda local)</h3>
+          <div class="form-grid">
+            <div>
+              <label class="field-label">RENDER_SERVICE_ID</label>
+              <input id="cfg_render_id" type="text" placeholder="srv-..." />
+            </div>
+            <div>
+              <label class="field-label">RENDER_API_KEY</label>
+              <input id="cfg_render_key" type="password" placeholder="••••••••••••" />
+            </div>
+            <div>
+              <label class="field-label">SUPABASE_DB_URL</label>
+              <input id="cfg_supa_url" type="password" placeholder="postgresql://..." />
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="saveConfig(this)" data-i18n="btnSaveCfg">Guardar configuración</button>
+          <button class="btn btn-secondary" onclick="testConnections(this)" data-i18n="btnTestConn">Probar conexiones</button>
+        </div>
+        <div id="connOutput"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    const TOKEN = '__SESSION_TOKEN__';
+    let cachedWorkflows = [];
+    let lastStatus = null;
+
+    const I18N = {
+      es: {
+        navGroupGeneral: 'General', navOverview: 'Resumen', navRestore: 'Restaurar Flujos', navVault: 'Bóveda & Snapshots',
+        navGroupCloud: 'Seguridad & Nube', navAutomation: 'Backup 24/7 GitHub', navGroupSystem: 'Sistema', navSettings: 'Configuración',
+        sidebarVaultHint: 'Bóveda local cifrada AES-256-GCM en 127.0.0.1', sidebarCta: 'Activar Sync 24/7 →',
+        topbarTitle: 'Bóveda Híbrida NodyFlow', topbarSub: 'La seguridad es un proceso, no un producto · 100 % Local',
+        searchPlaceholder: 'Buscar flujo para restaurar...', btnBackupAll: 'Respaldar Todo',
+        cardBackupStatus: 'Estado del Respaldo', mTotalWf: 'Flujos en n8n', mGitClean: 'GitHub-Safe',
+        mBlocked: 'Fugas Bloqueadas', mSnapshots: 'Snapshots .enc', mVaultCov: 'Capas Bóveda',
+        cardActivity: 'Actividad de Respaldos', cardActivitySub: 'Historial reciente de snapshots cifrados en tu equipo',
+        chipLast10: 'Últimos 10 snapshots', cardDetails: 'Detalles de Bóveda y Exportación',
+        cardDetailsSub: 'Últimos snapshots guardados localmente', btnViewAll: 'Ver todos →',
+        thSnapshot: 'Fecha / Snapshot', thLayer: 'Capa', thStatus: 'Estado', thPath: 'Ubicación',
+        cardScore: 'Security Score', gaugeCaption: 'Protección', cardCoverage: 'Cobertura por Capa',
+        donutLabel: 'Cobertura', cardServices: 'Servicios & Guardrails',
+        restoreTitle: 'Restaurar Flujos hacia n8n', restoreSub: 'Importación segura vía API: todos los flujos entran en estado active: false.',
+        optWorkflows: 'Carpeta workflows/ (GitHub-safe)', optVault: 'Bóveda local cifrada (.enc)',
+        filterPlaceholder: 'Filtrar por nombre o ID...', btnReload: 'Recargar', btnCheckAll: 'Marcar todos',
+        btnUncheckAll: 'Ninguno', btnRestoreSelected: 'Restaurar seleccionados en n8n',
+        vaultTitle: 'Snapshots en Bóveda Local', vaultSub: 'Copias históricas cifradas con AES-256-GCM en backups/snapshots/.',
+        autoTitle: 'Backup Automático 24/7 con GitHub Actions', autoSub: 'Sincroniza tus workflows sanitizados cada madrugada aunque tu PC esté apagada.',
+        autoStepsTitle: 'Pasos rápidos',
+        autoStep1: '1. Haz clic en Generar GitHub Action para crear .github/workflows/n8n-hybrid-backup.yml.',
+        autoStep2: '2. Sube el proyecto a un repositorio privado en GitHub (.env y backups/ están protegidos en .gitignore).',
+        autoStep3: '3. Configura los Secrets N8N_BASE_URL, N8N_API_KEY y BACKUP_PASSPHRASE en GitHub.',
+        btnGenAction: 'Generar GitHub Action',
+        settingsTitle: 'Configuración Local (.env)', settingsSub: 'Las claves nunca salen de tu equipo. Los campos secretos vacíos mantienen su valor actual.',
+        secMasterKey: 'Clave Maestra (Obligatoria)', lblPass: 'BACKUP_PASSPHRASE (mínimo 16 caracteres)',
+        secOptional: 'Render & Supabase (Opcional — solo bóveda local)',
+        btnSaveCfg: 'Guardar configuración', btnTestConn: 'Probar conexiones',
+        scoreOpt: 'Óptimo', scoreMed: 'Medio', scoreAtt: 'Atención',
+        active: 'Activo', pending: 'Pendiente', encrypted: 'Cifrado AES-256', localVault: 'Bóveda Local',
+        noSnapshots: 'No hay respaldos locales todavía.'
+      },
+      en: {
+        navGroupGeneral: 'General', navOverview: 'Overview', navRestore: 'Restore Workflows', navVault: 'Vault & Snapshots',
+        navGroupCloud: 'Security & Cloud', navAutomation: '24/7 GitHub Backup', navGroupSystem: 'System', navSettings: 'Settings',
+        sidebarVaultHint: 'Local AES-256-GCM encrypted vault on 127.0.0.1', sidebarCta: 'Enable 24/7 Sync →',
+        topbarTitle: 'NodyFlow Hybrid Vault', topbarSub: 'Security is a process, not a product · 100% Local',
+        searchPlaceholder: 'Search workflow to restore...', btnBackupAll: 'Backup All',
+        cardBackupStatus: 'Backup Status', mTotalWf: 'n8n Workflows', mGitClean: 'GitHub-Safe',
+        mBlocked: 'Blocked Leaks', mSnapshots: '.enc Snapshots', mVaultCov: 'Vault Layers',
+        cardActivity: 'Backup Activity', cardActivitySub: 'Recent encrypted snapshots on your machine',
+        chipLast10: 'Last 10 snapshots', cardDetails: 'Vault & Export Details',
+        cardDetailsSub: 'Latest locally stored snapshots', btnViewAll: 'View all →',
+        thSnapshot: 'Date / Snapshot', thLayer: 'Layer', thStatus: 'Status', thPath: 'Location',
+        cardScore: 'Security Score', gaugeCaption: 'Protection', cardCoverage: 'Layer Coverage',
+        donutLabel: 'Coverage', cardServices: 'Services & Guardrails',
+        restoreTitle: 'Restore Workflows to n8n', restoreSub: 'Safe API import: all workflows are restored as active: false.',
+        optWorkflows: 'workflows/ folder (GitHub-safe)', optVault: 'Encrypted local vault (.enc)',
+        filterPlaceholder: 'Filter by name or ID...', btnReload: 'Reload', btnCheckAll: 'Select all',
+        btnUncheckAll: 'None', btnRestoreSelected: 'Restore selected to n8n',
+        vaultTitle: 'Local Vault Snapshots', vaultSub: 'Historical AES-256-GCM encrypted copies in backups/snapshots/.',
+        autoTitle: '24/7 Automated Backup via GitHub Actions', autoSub: 'Sync sanitized workflows every night even when your PC is off.',
+        autoStepsTitle: 'Quick steps',
+        autoStep1: '1. Click Generate GitHub Action to create .github/workflows/n8n-hybrid-backup.yml.',
+        autoStep2: '2. Push this project to a private GitHub repo (.env and backups/ are protected by .gitignore).',
+        autoStep3: '3. Add N8N_BASE_URL, N8N_API_KEY and BACKUP_PASSPHRASE as GitHub Secrets.',
+        btnGenAction: 'Generate GitHub Action',
+        settingsTitle: 'Local Settings (.env)', settingsSub: 'Keys never leave your computer. Blank secret fields keep their current value.',
+        secMasterKey: 'Master Passphrase (Required)', lblPass: 'BACKUP_PASSPHRASE (min 16 characters)',
+        secOptional: 'Render & Supabase (Optional — local vault only)',
+        btnSaveCfg: 'Save settings', btnTestConn: 'Test connections',
+        scoreOpt: 'Optimal', scoreMed: 'Medium', scoreAtt: 'Attention',
+        active: 'Active', pending: 'Pending', encrypted: 'AES-256 Encrypted', localVault: 'Local Vault',
+        noSnapshots: 'No local backups yet.'
+      },
+      de: {
+        navGroupGeneral: 'Allgemein', navOverview: 'Übersicht', navRestore: 'Workflows wiederherstellen', navVault: 'Tresor & Snapshots',
+        navGroupCloud: 'Sicherheit & Cloud', navAutomation: '24/7 GitHub-Backup', navGroupSystem: 'System', navSettings: 'Einstellungen',
+        sidebarVaultHint: 'Lokaler AES-256-GCM-Tresor auf 127.0.0.1', sidebarCta: '24/7-Sync aktivieren →',
+        topbarTitle: 'NodyFlow Hybrid-Tresor', topbarSub: 'Sicherheit ist ein Prozess, kein Produkt · 100 % Lokal',
+        searchPlaceholder: 'Workflow zum Wiederherstellen suchen...', btnBackupAll: 'Alles sichern',
+        cardBackupStatus: 'Backup-Status', mTotalWf: 'n8n-Workflows', mGitClean: 'GitHub-Sicher',
+        mBlocked: 'Lecks blockiert', mSnapshots: '.enc-Snapshots', mVaultCov: 'Tresor-Ebenen',
+        cardActivity: 'Backup-Aktivität', cardActivitySub: 'Letzte verschlüsselte Snapshots auf diesem Gerät',
+        chipLast10: 'Letzte 10 Snapshots', cardDetails: 'Tresor- & Exportdetails',
+        cardDetailsSub: 'Zuletzt lokal gespeicherte Snapshots', btnViewAll: 'Alle ansehen →',
+        thSnapshot: 'Datum / Snapshot', thLayer: 'Ebene', thStatus: 'Status', thPath: 'Pfad',
+        cardScore: 'Security Score', gaugeCaption: 'Schutz', cardCoverage: 'Abdeckung',
+        donutLabel: 'Abdeckung', cardServices: 'Dienste & Schutz',
+        restoreTitle: 'Workflows in n8n wiederherstellen', restoreSub: 'Sicherer API-Import: Alle Workflows werden als active: false importiert.',
+        optWorkflows: 'Ordner workflows/ (GitHub-sicher)', optVault: 'Lokaler Tresor (.enc)',
+        filterPlaceholder: 'Nach Name oder ID filtern...', btnReload: 'Neu laden', btnCheckAll: 'Alle wählen',
+        btnUncheckAll: 'Keine', btnRestoreSelected: 'Ausgewählte wiederherstellen',
+        vaultTitle: 'Lokale Tresor-Snapshots', vaultSub: 'AES-256-GCM-verschlüsselte Kopien in backups/snapshots/.',
+        autoTitle: '24/7 Automatisches Backup mit GitHub Actions', autoSub: 'Synchronisiert bereinigte Workflows jede Nacht automatisch.',
+        autoStepsTitle: 'Schnellstart',
+        autoStep1: '1. Klicke auf GitHub Action generieren (.github/workflows/n8n-hybrid-backup.yml).',
+        autoStep2: '2. Lade das Projekt in ein privates GitHub-Repository hoch.',
+        autoStep3: '3. Hinterlege N8N_BASE_URL, N8N_API_KEY und BACKUP_PASSPHRASE als GitHub Secrets.',
+        btnGenAction: 'GitHub Action generieren',
+        settingsTitle: 'Lokale Einstellungen (.env)', settingsSub: 'Schlüssel verlassen niemals deinen PC.',
+        secMasterKey: 'Master-Passphrase (Erforderlich)', lblPass: 'BACKUP_PASSPHRASE (mind. 16 Zeichen)',
+        secOptional: 'Render & Supabase (Optional — nur lokaler Tresor)',
+        btnSaveCfg: 'Speichern', btnTestConn: 'Verbindung testen',
+        scoreOpt: 'Optimal', scoreMed: 'Mittel', scoreAtt: 'Achtung',
+        active: 'Aktiv', pending: 'Ausstehend', encrypted: 'AES-256 Verschlüsselt', localVault: 'Lokaler Tresor',
+        noSnapshots: 'Noch keine lokalen Backups.'
+      },
+      fr: {
+        navGroupGeneral: 'Général', navOverview: 'Aperçu', navRestore: 'Restaurer les flux', navVault: 'Coffre & Snapshots',
+        navGroupCloud: 'Sécurité & Cloud', navAutomation: 'Backup 24/7 GitHub', navGroupSystem: 'Système', navSettings: 'Paramètres',
+        sidebarVaultHint: 'Coffre local chiffré AES-256-GCM sur 127.0.0.1', sidebarCta: 'Activer Sync 24/7 →',
+        topbarTitle: 'Coffre Hybride NodyFlow', topbarSub: 'La sécurité est un processus, pas un produit · 100 % Local',
+        searchPlaceholder: 'Rechercher un workflow...', btnBackupAll: 'Tout sauvegarder',
+        cardBackupStatus: 'État de la sauvegarde', mTotalWf: 'Flux n8n', mGitClean: 'GitHub-Safe',
+        mBlocked: 'Fuites bloquées', mSnapshots: 'Snapshots .enc', mVaultCov: 'Couches Coffre',
+        cardActivity: 'Activité des sauvegardes', cardActivitySub: 'Snapshots chiffrés récents sur votre machine',
+        chipLast10: '10 derniers', cardDetails: 'Détails du coffre et export',
+        cardDetailsSub: 'Derniers snapshots enregistrés localement', btnViewAll: 'Voir tout →',
+        thSnapshot: 'Date / Snapshot', thLayer: 'Couche', thStatus: 'Statut', thPath: 'Emplacement',
+        cardScore: 'Score de sécurité', gaugeCaption: 'Protection', cardCoverage: 'Couverture',
+        donutLabel: 'Couverture', cardServices: 'Services & Garde-fous',
+        restoreTitle: 'Restaurer vers n8n', restoreSub: 'Importation API sécurisée : tous les flux sont importés en active: false.',
+        optWorkflows: 'Dossier workflows/ (GitHub-safe)', optVault: 'Coffre local chiffré (.enc)',
+        filterPlaceholder: 'Filtrer par nom ou ID...', btnReload: 'Recharger', btnCheckAll: 'Tout cocher',
+        btnUncheckAll: 'Aucun', btnRestoreSelected: 'Restaurer la sélection',
+        vaultTitle: 'Snapshots du coffre local', vaultSub: 'Copies chiffrées AES-256-GCM dans backups/snapshots/.',
+        autoTitle: 'Sauvegarde 24/7 avec GitHub Actions', autoSub: 'Synchronise vos flux nettoyés chaque nuit automatiquement.',
+        autoStepsTitle: 'Étapes rapides',
+        autoStep1: '1. Cliquez sur Générer GitHub Action pour créer .github/workflows/n8n-hybrid-backup.yml.',
+        autoStep2: '2. Poussez ce projet vers un dépôt GitHub privé.',
+        autoStep3: '3. Ajoutez N8N_BASE_URL, N8N_API_KEY et BACKUP_PASSPHRASE dans GitHub Secrets.',
+        btnGenAction: 'Générer GitHub Action',
+        settingsTitle: 'Configuration Locale (.env)', settingsSub: 'Vos clés ne quittent jamais votre ordinateur.',
+        secMasterKey: 'Phrase secrète maître (Requise)', lblPass: 'BACKUP_PASSPHRASE (min 16 caractères)',
+        secOptional: 'Render & Supabase (Optionnel — coffre local uniquement)',
+        btnSaveCfg: 'Enregistrer', btnTestConn: 'Tester les connexions',
+        scoreOpt: 'Optimal', scoreMed: 'Moyen', scoreAtt: 'Attention',
+        active: 'Actif', pending: 'En attente', encrypted: 'Chiffré AES-256', localVault: 'Coffre Local',
+        noSnapshots: 'Aucune sauvegarde locale.'
+      },
+      ru: {
+        navGroupGeneral: 'Основное', navOverview: 'Обзор', navRestore: 'Восстановить', navVault: 'Хранилище',
+        navGroupCloud: 'Облако и защита', navAutomation: '24/7 GitHub Бэкап', navGroupSystem: 'Система', navSettings: 'Настройки',
+        sidebarVaultHint: 'Локальное хранилище AES-256-GCM на 127.0.0.1', sidebarCta: 'Включить 24/7 →',
+        topbarTitle: 'Гибридный сейф NodyFlow', topbarSub: 'Безопасность — это процесс · 100 % Локально',
+        searchPlaceholder: 'Поиск воркфлоу...', btnBackupAll: 'Сохранить всё',
+        cardBackupStatus: 'Статус резервного копирования', mTotalWf: 'Воркфлоу n8n', mGitClean: 'Для GitHub',
+        mBlocked: 'Утечек скрыто', mSnapshots: 'Снимки .enc', mVaultCov: 'Слои сейфа',
+        cardActivity: 'Активность бэкапов', cardActivitySub: 'Последние зашифрованные снимки на ПК',
+        chipLast10: 'Последние 10', cardDetails: 'Детали хранилища',
+        cardDetailsSub: 'Последние локальные снимки', btnViewAll: 'Все →',
+        thSnapshot: 'Дата / Снимок', thLayer: 'Слой', thStatus: 'Статус', thPath: 'Путь',
+        cardScore: 'Индекс защиты', gaugeCaption: 'Защита', cardCoverage: 'Покрытие',
+        donutLabel: 'Покрытие', cardServices: 'Сервисы',
+        restoreTitle: 'Восстановление в n8n', restoreSub: 'Безопасный импорт через API: статус всегда active: false.',
+        optWorkflows: 'Папка workflows/ (GitHub-safe)', optVault: 'Локальный сейф (.enc)',
+        filterPlaceholder: 'Фильтр по имени или ID...', btnReload: 'Обновить', btnCheckAll: 'Выбрать все',
+        btnUncheckAll: 'Снять все', btnRestoreSelected: 'Восстановить выбранные',
+        vaultTitle: 'Снимки локального сейфа', vaultSub: 'Копии AES-256-GCM в backups/snapshots/.',
+        autoTitle: 'Автобэкап 24/7 через GitHub Actions', autoSub: 'Синхронизация очищенных воркфлоу каждую ночь.',
+        autoStepsTitle: 'Быстрые шаги',
+        autoStep1: '1. Нажмите Создать GitHub Action.',
+        autoStep2: '2. Загрузите проект в приватный репозиторий GitHub.',
+        autoStep3: '3. Добавьте N8N_BASE_URL, N8N_API_KEY и BACKUP_PASSPHRASE в Secrets.',
+        btnGenAction: 'Создать GitHub Action',
+        settingsTitle: 'Локальные настройки (.env)', settingsSub: 'Ключи не покидают ваш компьютер.',
+        secMasterKey: 'Мастер-пароль (Обязательно)', lblPass: 'BACKUP_PASSPHRASE (мин. 16 символов)',
+        secOptional: 'Render и Supabase (Опционально)',
+        btnSaveCfg: 'Сохранить', btnTestConn: 'Проверить связь',
+        scoreOpt: 'Отлично', scoreMed: 'Средне', scoreAtt: 'Внимание',
+        active: 'Активен', pending: 'Ожидание', encrypted: 'AES-256', localVault: 'Локальный сейф',
+        noSnapshots: 'Локальных копий пока нет.'
+      },
+      tr: {
+        navGroupGeneral: 'Genel', navOverview: 'Genel Bakış', navRestore: 'Akışları Geri Yükle', navVault: 'Kasa & Anlık Görüntüler',
+        navGroupCloud: 'Güvenlik & Bulut', navAutomation: '7/24 GitHub Yedekleme', navGroupSystem: 'Sistem', navSettings: 'Ayarlar',
+        sidebarVaultHint: '127.0.0.1 üzerinde AES-256-GCM şifreli yerel kasa', sidebarCta: '7/24 Senkronizasyon →',
+        topbarTitle: 'NodyFlow Hibrit Kasa', topbarSub: 'Güvenlik bir süreçtir · %100 Yerel',
+        searchPlaceholder: 'Geri yüklenecek akışı ara...', btnBackupAll: 'Tümünü Yedekle',
+        cardBackupStatus: 'Yedekleme Durumu', mTotalWf: 'n8n Akışları', mGitClean: 'GitHub-Güvenli',
+        mBlocked: 'Engellenen Sızıntı', mSnapshots: '.enc Kopyalar', mVaultCov: 'Kasa Katmanı',
+        cardActivity: 'Yedekleme Aktivitesi', cardActivitySub: 'Bilgisayarınızdaki son şifreli yedekler',
+        chipLast10: 'Son 10 yedek', cardDetails: 'Kasa ve Dışa Aktarma Detayları',
+        cardDetailsSub: 'Yerel olarak saklanan son yedekler', btnViewAll: 'Tümünü gör →',
+        thSnapshot: 'Tarih / Yedek', thLayer: 'Katman', thStatus: 'Durum', thPath: 'Konum',
+        cardScore: 'Güvenlik Puanı', gaugeCaption: 'Koruma', cardCoverage: 'Katman Kapsamı',
+        donutLabel: 'Kapsam', cardServices: 'Servisler',
+        restoreTitle: 'Akışları n8n\'e Geri Yükle', restoreSub: 'Güvenli API içe aktarımı: tüm akışlar active: false olarak yüklenir.',
+        optWorkflows: 'workflows/ klasörü (GitHub-güvenli)', optVault: 'Şifreli yerel kasa (.enc)',
+        filterPlaceholder: 'Ad veya ID ile filtrele...', btnReload: 'Yenile', btnCheckAll: 'Tümünü seç',
+        btnUncheckAll: 'Hiçbiri', btnRestoreSelected: 'Seçilenleri geri yükle',
+        vaultTitle: 'Yerel Kasa Yedekleri', vaultSub: 'backups/snapshots/ içindeki AES-256-GCM kopyaları.',
+        autoTitle: 'GitHub Actions ile 7/24 Otomatik Yedekleme', autoSub: 'PC kapalıyken bile temizlenmiş akışları her gece yedekler.',
+        autoStepsTitle: 'Hızlı adımlar',
+        autoStep1: '1. GitHub Action Oluştur düğmesine tıklayın.',
+        autoStep2: '2. Projeyi özel bir GitHub deposuna yükleyin.',
+        autoStep3: '3. N8N_BASE_URL, N8N_API_KEY ve BACKUP_PASSPHRASE sırlarını ekleyin.',
+        btnGenAction: 'GitHub Action Oluştur',
+        settingsTitle: 'Yerel Ayarlar (.env)', settingsSub: 'Anahtarlar asla bilgisayarınızdan çıkmaz.',
+        secMasterKey: 'Ana Parola (Zorunlu)', lblPass: 'BACKUP_PASSPHRASE (en az 16 karakter)',
+        secOptional: 'Render & Supabase (İsteğe bağlı)',
+        btnSaveCfg: 'Ayarları kaydet', btnTestConn: 'Bağlantıyı test et',
+        scoreOpt: 'Mükemmel', scoreMed: 'Orta', scoreAtt: 'Dikkat',
+        active: 'Aktif', pending: 'Beklemede', encrypted: 'AES-256 Şifreli', localVault: 'Yerel Kasa',
+        noSnapshots: 'Henüz yerel yedek yok.'
+      },
+      zh: {
+        navGroupGeneral: '常规', navOverview: '概览', navRestore: '恢复工作流', navVault: '保险库与快照',
+        navGroupCloud: '安全与云端', navAutomation: '24/7 GitHub 备份', navGroupSystem: '系统', navSettings: '设置',
+        sidebarVaultHint: '本地 127.0.0.1 AES-256-GCM 加密保险库', sidebarCta: '开启 24/7 同步 →',
+        topbarTitle: 'NodyFlow 混合保险库', topbarSub: '安全是一个过程，而非产品 · 100% 本地运行',
+        searchPlaceholder: '搜索要恢复的工作流...', btnBackupAll: '立即全部备份',
+        cardBackupStatus: '备份状态', mTotalWf: 'n8n 工作流', mGitClean: 'GitHub 安全',
+        mBlocked: '已拦截密钥', mSnapshots: '.enc 快照', mVaultCov: '保险库层级',
+        cardActivity: '备份活动', cardActivitySub: '本机最近的加密快照记录',
+        chipLast10: '最近 10 次', cardDetails: '保险库与导出详情',
+        cardDetailsSub: '本地保存的最新快照', btnViewAll: '查看全部 →',
+        thSnapshot: '日期 / 快照', thLayer: '层级', thStatus: '状态', thPath: '路径',
+        cardScore: '安全评分', gaugeCaption: '防护度', cardCoverage: '层级覆盖',
+        donutLabel: '覆盖率', cardServices: '服务与防护',
+        restoreTitle: '恢复工作流到 n8n', restoreSub: '安全 API 导入：所有工作流默认设为 active: false。',
+        optWorkflows: 'workflows/ 文件夹 (GitHub 安全)', optVault: '本地加密保险库 (.enc)',
+        filterPlaceholder: '按名称或 ID 筛选...', btnReload: '刷新', btnCheckAll: '全选',
+        btnUncheckAll: '全不选', btnRestoreSelected: '恢复选中项到 n8n',
+        vaultTitle: '本地保险库快照', vaultSub: '存储在 backups/snapshots/ 的 AES-256-GCM 加密副本。',
+        autoTitle: 'GitHub Actions 24/7 自动备份', autoSub: '即使电脑关机，每晚也会自动同步脱敏后的工作流。',
+        autoStepsTitle: '快速步骤',
+        autoStep1: '1. 点击生成 GitHub Action 文件。',
+        autoStep2: '2. 将项目推送到私有 GitHub 仓库。',
+        autoStep3: '3. 在 GitHub Secrets 中添加 N8N_BASE_URL、N8N_API_KEY 和 BACKUP_PASSPHRASE。',
+        btnGenAction: '生成 GitHub Action',
+        settingsTitle: '本地配置 (.env)', settingsSub: '密钥绝不离开您的电脑，留空的密钥字段将保留当前值。',
+        secMasterKey: '主密码（必填）', lblPass: 'BACKUP_PASSPHRASE（至少 16 位）',
+        secOptional: 'Render & Supabase（可选 — 仅本地保险库）',
+        btnSaveCfg: '保存配置', btnTestConn: '测试连接',
+        scoreOpt: '极佳', scoreMed: '中等', scoreAtt: '需注意',
+        active: '已启用', pending: '待配置', encrypted: 'AES-256 已加密', localVault: '本地保险库',
+        noSnapshots: '暂无本地备份。'
+      },
+      hi: {
+        navGroupGeneral: 'सामान्य', navOverview: 'सारांश', navRestore: 'फ़्लो पुनर्स्थापित करें', navVault: 'वॉल्ट और स्नैपशॉट',
+        navGroupCloud: 'सुरक्षा और क्लाउड', navAutomation: '24/7 GitHub बैकअप', navGroupSystem: 'सिस्टम', navSettings: 'सेटिंग्स',
+        sidebarVaultHint: '127.0.0.1 पर AES-256-GCM एन्क्रिप्टेड स्थानीय वॉल्ट', sidebarCta: '24/7 सिंक चालू करें →',
+        topbarTitle: 'NodyFlow हाइब्रिड वॉल्ट', topbarSub: 'सुरक्षा एक प्रक्रिया है · 100% स्थानीय',
+        searchPlaceholder: 'पुनर्स्थापित करने के लिए फ़्लो खोजें...', btnBackupAll: 'सब बैकअप करें',
+        cardBackupStatus: 'बैकअप स्थिति', mTotalWf: 'n8n फ़्लो', mGitClean: 'GitHub-सुरक्षित',
+        mBlocked: 'रोके गए लीक', mSnapshots: '.enc स्नैपशॉट', mVaultCov: 'वॉल्ट परतें',
+        cardActivity: 'बैकअप गतिविधि', cardActivitySub: 'आपके कंप्यूटर पर हाल के एन्क्रिप्टेड स्नैपशॉट',
+        chipLast10: 'अंतिम 10', cardDetails: 'वॉल्ट और एक्सपोर्ट विवरण',
+        cardDetailsSub: 'स्थानीय रूप से सहेजे गए नवीनतम स्नैपशॉट', btnViewAll: 'सभी देखें →',
+        thSnapshot: 'तारीख / स्नैपशॉट', thLayer: 'परत', thStatus: 'स्थिति', thPath: 'स्थान',
+        cardScore: 'सुरक्षा स्कोर', gaugeCaption: 'सुरक्षा', cardCoverage: 'परत कवरेज',
+        donutLabel: 'कवरेज', cardServices: 'सेवाएं और सुरक्षा',
+        restoreTitle: 'n8n में फ़्लो पुनर्स्थापित करें', restoreSub: 'सुरक्षित API आयात: सभी फ़्लो active: false के रूप में आते हैं।',
+        optWorkflows: 'workflows/ फ़ोल्डर (GitHub-सुरक्षित)', optVault: 'स्थानीय एन्क्रिप्टेड वॉल्ट (.enc)',
+        filterPlaceholder: 'नाम या ID से फ़िल्टर करें...', btnReload: 'रीलोड करें', btnCheckAll: 'सभी चुनें',
+        btnUncheckAll: 'कोई नहीं', btnRestoreSelected: 'चयनित फ़्लो पुनर्स्थापित करें',
+        vaultTitle: 'स्थानीय वॉल्ट स्नैपशॉट', vaultSub: 'backups/snapshots/ में AES-256-GCM एन्क्रिप्टेड प्रतियां।',
+        autoTitle: 'GitHub Actions के साथ 24/7 ऑटो बैकअप', autoSub: 'पीसी बंद होने पर भी हर रात सुरक्षित फ़्लो सिंक करता है।',
+        autoStepsTitle: 'त्वरित चरण',
+        autoStep1: '1. GitHub Action बनाएं पर क्लिक करें।',
+        autoStep2: '2. इस प्रोजेक्ट को एक निजी GitHub रिपॉजिटरी में अपलोड करें।',
+        autoStep3: '3. GitHub Secrets में N8N_BASE_URL, N8N_API_KEY और BACKUP_PASSPHRASE जोड़ें।',
+        btnGenAction: 'GitHub Action बनाएं',
+        settingsTitle: 'स्थानीय सेटिंग्स (.env)', settingsSub: 'आपकी कुंजियाँ कभी आपके कंप्यूटर से बाहर नहीं जातीं।',
+        secMasterKey: 'मास्टर पासफ़्रेज़ (अनिवार्य)', lblPass: 'BACKUP_PASSPHRASE (न्यूनतम 16 अक्षर)',
+        secOptional: 'Render और Supabase (वैकल्पिक — केवल स्थानीय वॉल्ट)',
+        btnSaveCfg: 'सेटिंग्स सहेजें', btnTestConn: 'कनेक्शन जांचें',
+        scoreOpt: 'उत्तम', scoreMed: 'मध्यम', scoreAtt: 'ध्यान दें',
+        active: 'सक्रिय', pending: 'लंबित', encrypted: 'AES-256 एन्क्रिप्टेड', localVault: 'स्थानीय वॉल्ट',
+        noSnapshots: 'अभी कोई स्थानीय बैकअप नहीं है।'
+      }
+    };
+
+    let currentLang = localStorage.getItem('infrabackup_lang') || 'es';
+    if (!I18N[currentLang]) currentLang = 'es';
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.es[key] || key;
+    }
+
+    function applyTranslations() {
+      document.documentElement.lang = currentLang;
+      document.getElementById('langSelect').value = currentLang;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        el.textContent = t(el.dataset.i18n);
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        el.placeholder = t(el.dataset.i18nPlaceholder);
+      });
+      if (lastStatus) renderStatus(lastStatus);
+    }
+
+    function setLang(lang) {
+      currentLang = I18N[lang] ? lang : 'es';
+      localStorage.setItem('infrabackup_lang', currentLang);
+      applyTranslations();
+    }
+
+    // THEME (Light / Dark)
+    let currentTheme = localStorage.getItem('infrabackup_theme') || 'dark';
+    function applyTheme(theme) {
+      currentTheme = theme === 'light' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', currentTheme);
+      localStorage.setItem('infrabackup_theme', currentTheme);
+      document.getElementById('themeIconSun').style.display = currentTheme === 'dark' ? 'block' : 'none';
+      document.getElementById('themeIconMoon').style.display = currentTheme === 'light' ? 'block' : 'none';
+    }
+    function toggleTheme() {
+      applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + tabId));
+    }
+
+    function onGlobalSearch(val) {
+      document.getElementById('wfSearch').value = val;
+      if (val.trim()) {
+        switchTab('restore');
+        filterWorkflows();
+      }
+    }
+
+    function toast(msg, type = 'info') {
+      const box = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+
+    async function api(path, options = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+      if (options.method === 'POST') headers['X-InfraBackup-Token'] = TOKEN;
+      const res = await fetch(path, { ...options, headers });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
+      return data;
+    }
+
+    function computeSecurityScore(s) {
+      let score = 0;
+      if (s.envExists) score += 20;
+      if (s.config.hasPassphrase && !s.config.weakPassphrase) score += 25;
+      if (!s.security.decryptedExists) score += 20;
+      if (s.vault.snapshots.length > 0) score += 20;
+      if (s.security.githubActionExists || (s.gitSafe && s.gitSafe.blockedBySecretScanner === 0)) score += 15;
+      return Math.min(100, score);
+    }
+
+    function renderGauge(score) {
+      const totalLen = 301.6;
+      const offset = totalLen - (totalLen * score) / 100;
+      document.getElementById('gaugeArc').setAttribute('stroke-dashoffset', offset.toFixed(1));
+      document.getElementById('scoreNum').textContent = score;
+      const badge = document.getElementById('scoreBadge');
+      if (score >= 80) {
+        badge.className = 'gauge-badge pill-ok';
+        badge.textContent = t('scoreOpt');
+      } else if (score >= 45) {
+        badge.className = 'gauge-badge pill-warn';
+        badge.textContent = t('scoreMed');
+      } else {
+        badge.className = 'gauge-badge pill-err';
+        badge.textContent = t('scoreAtt');
+      }
+    }
+
+    function renderDonut(s) {
+      const flags = [s.vault.hasN8n, s.vault.hasRender, s.vault.hasSupabase, s.security.githubActionExists];
+      const colors = ['#FF7A45', '#007FFF', '#10B981', '#EA4C89'];
+      const activeCount = flags.filter(Boolean).length;
+      const pct = Math.round((activeCount / 4) * 100);
+      document.getElementById('donutPct').textContent = pct + '%';
+
+      const svg = document.getElementById('donutSvg');
+      svg.querySelectorAll('.seg').forEach((el) => el.remove());
+
+      const r = 44;
+      const circ = 2 * Math.PI * r;
+      const segLen = circ / 4 - 4;
+      flags.forEach((on, idx) => {
+        if (!on) return;
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('class', 'seg');
+        c.setAttribute('cx', '60');
+        c.setAttribute('cy', '60');
+        c.setAttribute('r', String(r));
+        c.setAttribute('fill', 'none');
+        c.setAttribute('stroke', colors[idx]);
+        c.setAttribute('stroke-width', '14');
+        c.setAttribute('stroke-linecap', 'round');
+        c.setAttribute('stroke-dasharray', `${segLen} ${circ - segLen}`);
+        c.setAttribute('transform', `rotate(${-90 + idx * 90} 60 60)`);
+        svg.insertBefore(c, svg.querySelector('text'));
+      });
+    }
+
+    function renderActivityChart(snapshots) {
+      const box = document.getElementById('activityChart');
+      if (!snapshots.length) {
+        box.innerHTML = `<div style="padding:26px;text-align:center;color:var(--muted);font-size:0.86rem;">${t('noSnapshots')}</div>`;
+        return;
+      }
+
+      const items = [...snapshots].reverse();
+      const w = 680;
+      const h = 150;
+      const padX = 28;
+      const padY = 20;
+      const stepX = items.length > 1 ? (w - padX * 2) / (items.length - 1) : 0;
+
+      const pts = items.map((name, i) => {
+        const x = items.length === 1 ? w / 2 : padX + i * stepX;
+        const y = h - padY - ((i % 3) * 18 + 38);
+        return { x, y, label: name.slice(5, 10) };
+      });
+
+      const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${h - 22} L ${pts[0].x.toFixed(1)} ${h - 22} Z`;
+
+      box.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" width="100%" height="150">
+          <defs>
+            <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FF7A45" stop-opacity="0.38"/>
+              <stop offset="100%" stop-color="#FF7A45" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="${areaPath}" fill="url(#areaGrad)"/>
+          <path d="${linePath}" fill="none" stroke="#FF7A45" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          ${pts.map((p) => `
+            <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#FFFFFF" stroke="#FF7A45" stroke-width="2.5"/>
+            <text x="${p.x}" y="${h - 4}" text-anchor="middle" fill="var(--dim)" font-size="10">${p.label}</text>
+          `).join('')}
+        </svg>
+      `;
+    }
+
+    function renderStatus(s) {
+      lastStatus = s;
+      const banners = [];
+      if (!s.envExists) {
+        banners.push(`<div class="banner banner-info">
+          <div><strong>.env:</strong> ${t('settingsSub')}</div>
+          <button class="btn btn-primary" onclick="switchTab('settings')">${t('navSettings')}</button>
+        </div>`);
+      }
+      if (s.config.weakPassphrase) {
+        banners.push(`<div class="banner banner-warn">
+          <div><strong>BACKUP_PASSPHRASE:</strong> ${t('lblPass')}</div>
+          <button class="btn btn-secondary" onclick="switchTab('settings')">${t('navSettings')}</button>
+        </div>`);
+      }
+      if (s.security.decryptedExists) {
+        banners.push(`<div class="banner banner-err">
+          <div><code>./decrypted/</code></div>
+          <button class="btn btn-danger" onclick="cleanDecrypted()">Clean ./decrypted/</button>
+        </div>`);
+      }
+      document.getElementById('securityBanners').innerHTML = banners.join('');
+
+      const g = s.gitSafe;
+      document.getElementById('mTotalWf').textContent = g ? g.totalInN8n : 0;
+      document.getElementById('mGitClean').textContent = g ? g.exportedToGit : 0;
+      document.getElementById('mBlocked').textContent = g ? g.blockedBySecretScanner : 0;
+      document.getElementById('mSnapshots').textContent = s.vault.snapshots.length;
+      const vaultCov = [s.vault.hasN8n, s.vault.hasRender, s.vault.hasSupabase].filter(Boolean).length;
+      document.getElementById('mVaultCov').textContent = `${vaultCov}/3`;
+
+      renderGauge(computeSecurityScore(s));
+      renderDonut(s);
+      renderActivityChart(s.vault.snapshots);
+
+      const services = [
+        { name: 'n8n API', sub: s.config.N8N_BASE_URL || '—', ok: s.config.hasN8nKey },
+        { name: 'Render Env', sub: s.config.RENDER_SERVICE_ID || '—', ok: s.config.hasRenderKey },
+        { name: 'Supabase DB', sub: s.config.hasSupabaseUrl ? 'PostgreSQL' : '—', ok: s.config.hasSupabaseUrl },
+        { name: 'GitHub Actions', sub: s.security.githubActionExists ? 'n8n-hybrid-backup.yml' : '—', ok: s.security.githubActionExists },
+      ];
+      document.getElementById('servicesList').innerHTML = services.map((sv) => `
+        <div class="device-row">
+          <div class="device-left">
+            <div class="device-ic">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </div>
+            <div>
+              <div class="device-name">${sv.name}</div>
+              <div class="device-sub">${sv.sub}</div>
+            </div>
+          </div>
+          <span class="pill ${sv.ok ? 'pill-ok' : 'pill-muted'}">${sv.ok ? t('active') : t('pending')}</span>
+        </div>
+      `).join('');
+
+      const rows = s.vault.snapshots.length
+        ? s.vault.snapshots.slice(0, 4).map((snap) => `<tr>
+            <td>${snap}</td>
+            <td>${t('localVault')}</td>
+            <td><span class="pill pill-ok">${t('encrypted')}</span></td>
+            <td><code>backups/snapshots/${snap}</code></td>
+          </tr>`)
+        : [`<tr><td colspan="4" style="color:var(--muted);">${t('noSnapshots')}</td></tr>`];
+      document.getElementById('detailsTableBody').innerHTML = rows.join('');
+
+      document.getElementById('vaultSnapshotsList').innerHTML = s.vault.snapshots.length
+        ? s.vault.snapshots.map((snap) => `<div class="device-row" style="margin-bottom:8px;">
+            <div><strong>${snap}</strong><div class="device-sub">backups/snapshots/${snap}</div></div>
+            <span class="pill pill-ok">${t('encrypted')}</span>
+          </div>`).join('')
+        : `<p style="color:var(--muted);">${t('noSnapshots')}</p>`;
+
+      document.getElementById('cfg_n8n_url').value = s.config.N8N_BASE_URL || '';
+      document.getElementById('cfg_render_id').value = s.config.RENDER_SERVICE_ID || '';
+
+      if (s.security.githubActionExists) {
+        const ab = document.getElementById('actionBadge');
+        ab.className = 'pill pill-ok';
+        ab.textContent = t('active');
+        document.getElementById('actionStatus').textContent = '.github/workflows/n8n-hybrid-backup.yml';
+      }
+    }
+
+    async function refreshAll() {
+      const s = await api('/api/status');
+      renderStatus(s);
+      await loadWorkflows();
+    }
+
+    async function runBackup(target, btn) {
+      if (btn) btn.disabled = true;
+      const out = document.getElementById('backupOutput');
+      out.innerHTML = '<div class="banner banner-info" style="margin-top:14px;">Running...</div>';
+      try {
+        const res = await api('/api/backup', { method: 'POST', body: JSON.stringify({ target }) });
+        renderStatus(res.status);
+        await loadWorkflows();
+        const steps = res.report.steps;
+        let blockedHtml = '';
+        if (steps.n8n?.ok && steps.n8n.blockedWorkflows?.length > 0) {
+          blockedHtml = `<div class="banner banner-err" style="margin-top:10px;">
+            <div><strong>Scanner:</strong> ${steps.n8n.blockedWorkflows.map(b => b.name).join(', ')}</div>
+          </div>`;
+        }
+        out.innerHTML = `<div class="banner banner-ok" style="margin-top:14px;">OK (${res.report.timestamp})</div>${blockedHtml}
+          <details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--muted);font-size:0.82rem;">JSON</summary><pre>${JSON.stringify(steps, null, 2)}</pre></details>`;
+        toast('OK', 'ok');
+      } catch (err) {
+        out.innerHTML = `<div class="banner banner-err" style="margin-top:14px;">${err.message}</div>`;
+        toast(err.message, 'err');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function loadWorkflows() {
+      const src = document.getElementById('restoreSource').value;
+      const box = document.getElementById('wfList');
+      try {
+        const data = await api('/api/workflows?source=' + encodeURIComponent(src));
+        cachedWorkflows = data.workflows || [];
+        filterWorkflows();
+      } catch (err) {
+        box.innerHTML = `<div style="padding:16px;color:var(--err);">${err.message}</div>`;
+      }
+    }
+
+    function filterWorkflows() {
+      const q = (document.getElementById('wfSearch').value || '').toLowerCase().trim();
+      const box = document.getElementById('wfList');
+      const filtered = cachedWorkflows.filter((wf) => wf.name.toLowerCase().includes(q) || String(wf.id).toLowerCase().includes(q));
+      if (!filtered.length) {
+        box.innerHTML = `<div style="padding:18px;color:var(--muted);">${t('noSnapshots')}</div>`;
+        updateSelectedCount();
+        return;
+      }
+      box.innerHTML = filtered.map((wf) => `
+        <label class="wf-item">
+          <div class="wf-left">
+            <input type="checkbox" class="wf-check" value="${String(wf.id).replace(/"/g, '&quot;')}" checked onchange="updateSelectedCount()" />
+            <div>
+              <div style="font-weight:500;font-size:0.9rem;color:var(--text);">${wf.name}</div>
+              <div style="font-size:0.76rem;color:var(--dim);">ID: ${wf.id}</div>
+            </div>
+          </div>
+          <span class="pill pill-muted">${wf.nodesCount}</span>
+        </label>
+      `).join('');
+      updateSelectedCount();
+    }
+
+    function updateSelectedCount() {
+      const total = document.querySelectorAll('.wf-check').length;
+      const checked = document.querySelectorAll('.wf-check:checked').length;
+      document.getElementById('wfSelectedCount').textContent = `${checked} / ${total}`;
+    }
+
+    function toggleAllWf(state) {
+      document.querySelectorAll('.wf-check').forEach((el) => { el.checked = state; });
+      updateSelectedCount();
+    }
+
+    async function restoreSelectedWorkflows(btn) {
+      const out = document.getElementById('restoreOutput');
+      const source = document.getElementById('restoreSource').value;
+      const ids = Array.from(document.querySelectorAll('.wf-check:checked')).map((el) => el.value);
+      if (!ids.length) return toast('Select at least 1 workflow', 'err');
+      if (!confirm(`Import ${ids.length} workflow(s) as active: false?`)) return;
+      if (btn) btn.disabled = true;
+      try {
+        const res = await api('/api/restore/n8n', { method: 'POST', body: JSON.stringify({ source, ids }) });
+        const okCount = res.results.filter((r) => r.status === 'ok').length;
+        out.innerHTML = `<div class="banner banner-ok" style="margin-top:14px;">${okCount} / ${res.results.length} OK (active: false)</div>`;
+        toast(`${okCount} OK`, 'ok');
+      } catch (err) {
+        out.innerHTML = `<div class="banner banner-err" style="margin-top:14px;">${err.message}</div>`;
+        toast(err.message, 'err');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function saveConfig(btn) {
+      if (btn) btn.disabled = true;
+      try {
+        const payload = {
+          BACKUP_PASSPHRASE: document.getElementById('cfg_pass').value,
+          N8N_BASE_URL: document.getElementById('cfg_n8n_url').value,
+          N8N_API_KEY: document.getElementById('cfg_n8n_key').value,
+          RENDER_SERVICE_ID: document.getElementById('cfg_render_id').value,
+          RENDER_API_KEY: document.getElementById('cfg_render_key').value,
+          SUPABASE_DB_URL: document.getElementById('cfg_supa_url').value,
+        };
+        const res = await api('/api/config', { method: 'POST', body: JSON.stringify(payload) });
+        renderStatus(res.status);
+        ['cfg_pass', 'cfg_n8n_key', 'cfg_render_key', 'cfg_supa_url'].forEach((id) => { document.getElementById(id).value = ''; });
+        toast('OK', 'ok');
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function testConnections(btn) {
+      if (btn) btn.disabled = true;
+      try {
+        const res = await api('/api/test-connections', { method: 'POST', body: '{}' });
+        toast(`n8n: ${res.results.n8n} | Render: ${res.results.render}`, 'info');
+        const out = document.getElementById('connOutput');
+        if (out) {
+          out.innerHTML = `<div class="banner banner-info" style="margin-top:12px;">n8n: <strong>${res.results.n8n}</strong> · Render: <strong>${res.results.render}</strong></div>`;
+        }
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function cleanDecrypted() {
+      const res = await api('/api/clean-decrypted', { method: 'POST', body: '{}' });
+      renderStatus(res.status);
+      toast('OK', 'ok');
+    }
+
+    async function generateAction(btn) {
+      if (btn) btn.disabled = true;
+      try {
+        const res = await api('/api/generate-github-action', { method: 'POST', body: '{}' });
+        renderStatus(res.status);
+        toast('OK', 'ok');
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    applyTheme(currentTheme);
+    applyTranslations();
+    refreshAll();
+  </script>
+</body>
+</html>

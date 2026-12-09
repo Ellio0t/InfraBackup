@@ -1,0 +1,22 @@
+{
+  "name": "infra-backup",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Bóveda local cifrada, respaldo híbrido GitHub + Local y panel visual para n8n, Render y Supabase",
+  "scripts": {
+    "ui": "node ui/server.mjs",
+    "check": "node scripts/check.mjs",
+    "backup": "node scripts/backup.mjs",
+    "backup:render": "node scripts/backup.mjs --only=render",
+    "backup:n8n": "node scripts/backup.mjs --only=n8n",
+    "backup:supabase": "node scripts/backup.mjs --only=supabase",
+    "restore": "node scripts/restore.mjs",
+    "decrypt": "node scripts/restore.mjs --decrypt",
+    "clean": "node scripts/restore.mjs --clean",
+    "test": "node scripts/test-security.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
