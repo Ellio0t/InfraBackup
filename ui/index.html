@@ -598,6 +598,10 @@
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           <span data-i18n="navAutomation">Backup 24/7 GitHub</span>
         </button>
+        <button class="nav-btn" data-tab="domain" onclick="switchTab('domain')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span data-i18n="navDomain">Dominio Propio</span>
+        </button>
       </nav>
 
       <div class="nav-group-label" data-i18n="navGroupSystem">Sistema</div>
@@ -925,6 +929,68 @@
       </div>
     </section>
 
+    <!-- TAB: DOMAIN -->
+    <section id="tab-domain" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" data-i18n="domainTitle">Conectar Dominio Propio (Uso Personal Privado)</h2>
+            <p class="card-sub" data-i18n="domainSub">Accede a tu bóveda desde tu propio dominio sin exponer tus backups ni modificar el proyecto público.</p>
+          </div>
+          <span id="cfStatusBadge" class="pill pill-muted">cloudflared...</span>
+        </div>
+
+        <div class="section-group">
+          <h3 data-i18n="domStep0">1. Escribe tu subdominio</h3>
+          <div class="form-grid">
+            <div>
+              <label class="field-label" data-i18n="domLblHost">Dominio o subdominio (ej. backup.tudominio.com)</label>
+              <input id="dom_host" type="text" value="backup.tudominio.com" oninput="renderDomainSnippets()" />
+            </div>
+            <div>
+              <label class="field-label" data-i18n="domLblTunnel">Nombre del túnel (Cloudflare)</label>
+              <input id="dom_tunnel" type="text" value="infrabackup" oninput="renderDomainSnippets()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="section-group">
+          <h3 data-i18n="domOpt1Title">Opción A (Recomendada): Cloudflare Tunnel + Access (PC local o servidor, cero puertos)</h3>
+          <p style="font-size:0.84rem;color:var(--muted);margin:0 0 10px;" data-i18n="domOpt1Desc">
+            Mantiene InfraBackup en 127.0.0.1:4321 y lo conecta a tu dominio por túnel cifrado. Activa Cloudflare Access para pedir tu correo antes de entrar.
+          </p>
+          <div id="cfInstallHint" style="display:none;margin-bottom:10px;" class="banner banner-warn">
+            <div><strong data-i18n="domMissingCf">Falta cloudflared en este equipo:</strong> <code>winget install Cloudflare.cloudflared</code></div>
+            <button class="btn btn-secondary" onclick="copyText('winget install Cloudflare.cloudflared')" data-i18n="btnCopy">Copiar</button>
+          </div>
+          <div style="display:grid;gap:8px;">
+            <div class="device-row">
+              <div style="overflow:hidden;"><div class="device-name" data-i18n="domCmd1">Paso 1: Iniciar sesión en Cloudflare (solo la primera vez)</div><code id="cmdCfLogin"></code></div>
+              <button class="btn btn-secondary" onclick="copyById('cmdCfLogin')" data-i18n="btnCopy">Copiar</button>
+            </div>
+            <div class="device-row">
+              <div style="overflow:hidden;"><div class="device-name" data-i18n="domCmd2">Paso 2: Crear túnel y asociar tu dominio</div><code id="cmdCfCreate"></code></div>
+              <button class="btn btn-secondary" onclick="copyById('cmdCfCreate')" data-i18n="btnCopy">Copiar</button>
+            </div>
+            <div class="device-row">
+              <div style="overflow:hidden;"><div class="device-name" data-i18n="domCmd3">Paso 3: Proteger con Cloudflare Access (Zero Trust)</div><div class="device-sub" data-i18n="domCmd3Desc">En Cloudflare Zero Trust → Access → Applications, agrega tu dominio y permite solo tu email.</div></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="createDomainLauncher(this)" data-i18n="btnCreateLauncher">Crear lanzador Abrir-Con-Dominio.bat</button>
+            <span id="launcherStatus" style="font-size:0.82rem;color:var(--muted);"></span>
+          </div>
+        </div>
+
+        <div class="section-group">
+          <h3 data-i18n="domOpt2Title">Opción B (VPS en la nube): Caddy HTTPS + Basic Auth</h3>
+          <p style="font-size:0.84rem;color:var(--muted);margin:0 0 8px;" data-i18n="domOpt2Desc">Si prefieres correrlo 24/7 en un VPS propio con disco persistente, pega esto en tu Caddyfile:</p>
+          <pre id="caddySnippet"></pre>
+          <button class="btn btn-secondary" onclick="copyById('caddySnippet')" data-i18n="btnCopy">Copiar</button>
+        </div>
+      </div>
+    </section>
+
     <!-- TAB: SETTINGS -->
     <section id="tab-settings" class="tab-panel">
       <div class="card">
@@ -996,7 +1062,7 @@
     const I18N = {
       es: {
         navGroupGeneral: 'General', navOverview: 'Resumen', navRestore: 'Restaurar Flujos', navVault: 'Bóveda & Snapshots',
-        navGroupCloud: 'Seguridad & Nube', navAutomation: 'Backup 24/7 GitHub', navGroupSystem: 'Sistema', navSettings: 'Configuración',
+        navGroupCloud: 'Seguridad & Nube', navAutomation: 'Backup 24/7 GitHub', navDomain: 'Dominio Propio', navGroupSystem: 'Sistema', navSettings: 'Configuración',
         sidebarVaultHint: 'Bóveda local cifrada AES-256-GCM en 127.0.0.1', sidebarCta: 'Activar Sync 24/7 →',
         topbarTitle: 'Bóveda Híbrida NodyFlow', topbarSub: 'La seguridad es un proceso, no un producto · 100 % Local',
         searchPlaceholder: 'Buscar flujo para restaurar...', btnBackupAll: 'Respaldar Todo',
@@ -1034,7 +1100,7 @@
       },
       en: {
         navGroupGeneral: 'General', navOverview: 'Overview', navRestore: 'Restore Workflows', navVault: 'Vault & Snapshots',
-        navGroupCloud: 'Security & Cloud', navAutomation: '24/7 GitHub Backup', navGroupSystem: 'System', navSettings: 'Settings',
+        navGroupCloud: 'Security & Cloud', navAutomation: '24/7 GitHub Backup', navDomain: 'Custom Domain', navGroupSystem: 'System', navSettings: 'Settings',
         sidebarVaultHint: 'Local AES-256-GCM encrypted vault on 127.0.0.1', sidebarCta: 'Enable 24/7 Sync →',
         topbarTitle: 'NodyFlow Hybrid Vault', topbarSub: 'Security is a process, not a product · 100% Local',
         searchPlaceholder: 'Search workflow to restore...', btnBackupAll: 'Backup All',
@@ -1072,7 +1138,7 @@
       },
       de: {
         navGroupGeneral: 'Allgemein', navOverview: 'Übersicht', navRestore: 'Workflows wiederherstellen', navVault: 'Tresor & Snapshots',
-        navGroupCloud: 'Sicherheit & Cloud', navAutomation: '24/7 GitHub-Backup', navGroupSystem: 'System', navSettings: 'Einstellungen',
+        navGroupCloud: 'Sicherheit & Cloud', navAutomation: '24/7 GitHub-Backup', navDomain: 'Eigene Domain', navGroupSystem: 'System', navSettings: 'Einstellungen',
         sidebarVaultHint: 'Lokaler AES-256-GCM-Tresor auf 127.0.0.1', sidebarCta: '24/7-Sync aktivieren →',
         topbarTitle: 'NodyFlow Hybrid-Tresor', topbarSub: 'Sicherheit ist ein Prozess, kein Produkt · 100 % Lokal',
         searchPlaceholder: 'Workflow zum Wiederherstellen suchen...', btnBackupAll: 'Alles sichern',
@@ -1110,7 +1176,7 @@
       },
       fr: {
         navGroupGeneral: 'Général', navOverview: 'Aperçu', navRestore: 'Restaurer les flux', navVault: 'Coffre & Snapshots',
-        navGroupCloud: 'Sécurité & Cloud', navAutomation: 'Backup 24/7 GitHub', navGroupSystem: 'Système', navSettings: 'Paramètres',
+        navGroupCloud: 'Sécurité & Cloud', navAutomation: 'Backup 24/7 GitHub', navDomain: 'Domaine Privé', navGroupSystem: 'Système', navSettings: 'Paramètres',
         sidebarVaultHint: 'Coffre local chiffré AES-256-GCM sur 127.0.0.1', sidebarCta: 'Activer Sync 24/7 →',
         topbarTitle: 'Coffre Hybride NodyFlow', topbarSub: 'La sécurité est un processus, pas un produit · 100 % Local',
         searchPlaceholder: 'Rechercher un workflow...', btnBackupAll: 'Tout sauvegarder',
@@ -1148,7 +1214,7 @@
       },
       ru: {
         navGroupGeneral: 'Основное', navOverview: 'Обзор', navRestore: 'Восстановить', navVault: 'Хранилище',
-        navGroupCloud: 'Облако и защита', navAutomation: '24/7 GitHub Бэкап', navGroupSystem: 'Система', navSettings: 'Настройки',
+        navGroupCloud: 'Облако и защита', navAutomation: '24/7 GitHub Бэкап', navDomain: 'Свой домен', navGroupSystem: 'Система', navSettings: 'Настройки',
         sidebarVaultHint: 'Локальное хранилище AES-256-GCM на 127.0.0.1', sidebarCta: 'Включить 24/7 →',
         topbarTitle: 'Гибридный сейф NodyFlow', topbarSub: 'Безопасность — это процесс · 100 % Локально',
         searchPlaceholder: 'Поиск воркфлоу...', btnBackupAll: 'Сохранить всё',
@@ -1186,7 +1252,7 @@
       },
       tr: {
         navGroupGeneral: 'Genel', navOverview: 'Genel Bakış', navRestore: 'Akışları Geri Yükle', navVault: 'Kasa & Anlık Görüntüler',
-        navGroupCloud: 'Güvenlik & Bulut', navAutomation: '7/24 GitHub Yedekleme', navGroupSystem: 'Sistem', navSettings: 'Ayarlar',
+        navGroupCloud: 'Güvenlik & Bulut', navAutomation: '7/24 GitHub Yedekleme', navDomain: 'Özel Alan Adı', navGroupSystem: 'Sistem', navSettings: 'Ayarlar',
         sidebarVaultHint: '127.0.0.1 üzerinde AES-256-GCM şifreli yerel kasa', sidebarCta: '7/24 Senkronizasyon →',
         topbarTitle: 'NodyFlow Hibrit Kasa', topbarSub: 'Güvenlik bir süreçtir · %100 Yerel',
         searchPlaceholder: 'Geri yüklenecek akışı ara...', btnBackupAll: 'Tümünü Yedekle',
@@ -1224,7 +1290,7 @@
       },
       zh: {
         navGroupGeneral: '常规', navOverview: '概览', navRestore: '恢复工作流', navVault: '保险库与快照',
-        navGroupCloud: '安全与云端', navAutomation: '24/7 GitHub 备份', navGroupSystem: '系统', navSettings: '设置',
+        navGroupCloud: '安全与云端', navAutomation: '24/7 GitHub 备份', navDomain: '自定义域名', navGroupSystem: '系统', navSettings: '设置',
         sidebarVaultHint: '本地 127.0.0.1 AES-256-GCM 加密保险库', sidebarCta: '开启 24/7 同步 →',
         topbarTitle: 'NodyFlow 混合保险库', topbarSub: '安全是一个过程，而非产品 · 100% 本地运行',
         searchPlaceholder: '搜索要恢复的工作流...', btnBackupAll: '立即全部备份',
@@ -1262,7 +1328,7 @@
       },
       hi: {
         navGroupGeneral: 'सामान्य', navOverview: 'सारांश', navRestore: 'फ़्लो पुनर्स्थापित करें', navVault: 'वॉल्ट और स्नैपशॉट',
-        navGroupCloud: 'सुरक्षा और क्लाउड', navAutomation: '24/7 GitHub बैकअप', navGroupSystem: 'सिस्टम', navSettings: 'सेटिंग्स',
+        navGroupCloud: 'सुरक्षा और क्लाउड', navAutomation: '24/7 GitHub बैकअप', navDomain: 'कस्टम डोमेन', navGroupSystem: 'सिस्टम', navSettings: 'सेटिंग्स',
         sidebarVaultHint: '127.0.0.1 पर AES-256-GCM एन्क्रिप्टेड स्थानीय वॉल्ट', sidebarCta: '24/7 सिंक चालू करें →',
         topbarTitle: 'NodyFlow हाइब्रिड वॉल्ट', topbarSub: 'सुरक्षा एक प्रक्रिया है · 100% स्थानीय',
         searchPlaceholder: 'पुनर्स्थापित करने के लिए फ़्लो खोजें...', btnBackupAll: 'सब बैकअप करें',
@@ -1708,8 +1774,69 @@
       }
     }
 
+    function renderDomainSnippets() {
+      const host = (document.getElementById('dom_host')?.value || 'backup.tudominio.com').trim();
+      const tunnel = (document.getElementById('dom_tunnel')?.value || 'infrabackup').trim().replace(/[^a-zA-Z0-9_-]/g, '') || 'infrabackup';
+      const el1 = document.getElementById('cmdCfLogin');
+      const el2 = document.getElementById('cmdCfCreate');
+      const el3 = document.getElementById('caddySnippet');
+      if (el1) el1.textContent = 'cloudflared tunnel login';
+      if (el2) el2.textContent = `cloudflared tunnel create ${tunnel} && cloudflared tunnel route dns ${tunnel} ${host}`;
+      if (el3) el3.textContent = `${host} {\n  basicauth {\n    admin <HASH_BCRYPT_DE_CADDY>\n  }\n  reverse_proxy 127.0.0.1:4321\n}`;
+    }
+
+    async function loadDomainStatus() {
+      try {
+        const ds = await api('/api/domain-status');
+        const badge = document.getElementById('cfStatusBadge');
+        const hint = document.getElementById('cfInstallHint');
+        const lStat = document.getElementById('launcherStatus');
+        if (ds.cloudflaredInstalled) {
+          badge.className = 'pill pill-ok';
+          badge.textContent = 'cloudflared OK';
+          if (hint) hint.style.display = 'none';
+        } else {
+          badge.className = 'pill pill-warn';
+          badge.textContent = 'cloudflared missing';
+          if (hint) hint.style.display = 'flex';
+        }
+        if (ds.launcherExists && lStat) {
+          lStat.textContent = 'Abrir-Con-Dominio.bat listo en la carpeta raíz.';
+        }
+      } catch {}
+    }
+
+    async function createDomainLauncher(btn) {
+      if (btn) btn.disabled = true;
+      try {
+        const domain = document.getElementById('dom_host').value;
+        const tunnelName = document.getElementById('dom_tunnel').value;
+        const res = await api('/api/domain-launcher', {
+          method: 'POST',
+          body: JSON.stringify({ domain, tunnelName }),
+        });
+        document.getElementById('launcherStatus').textContent = 'Creado: ' + res.file;
+        toast('Creado: ' + res.file, 'ok');
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function copyText(txt) {
+      navigator.clipboard.writeText(txt).then(() => toast('Copiado', 'ok'));
+    }
+
+    function copyById(id) {
+      const el = document.getElementById(id);
+      if (el) copyText(el.textContent);
+    }
+
     applyTheme(currentTheme);
     applyTranslations();
+    renderDomainSnippets();
+    loadDomainStatus();
     refreshAll();
   </script>
 </body>

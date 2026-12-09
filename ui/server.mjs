@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -282,6 +283,15 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { source, workflows: listRestorableWorkflows(source) });
     }
 
+    if (req.method === 'GET' && url.pathname === '/api/domain-status') {
+      const cf = spawnSync('cloudflared', ['--version'], { encoding: 'utf8', shell: true });
+      return sendJson(res, 200, {
+        cloudflaredInstalled: cf.status === 0,
+        cloudflaredVersion: cf.status === 0 ? (cf.stdout || cf.stderr || '').trim().split(/\r?\n/)[0] : null,
+        launcherExists: fs.existsSync(path.join(ROOT_DIR, 'Abrir-Con-Dominio.bat')),
+      });
+    }
+
     // Protección CSRF estricta para todos los endpoints POST
     if (req.method === 'POST') {
       const token = req.headers['x-infrabackup-token'];
@@ -421,6 +431,25 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/generate-github-action') {
       const file = generateGithubAction();
       return sendJson(res, 200, { ok: true, file, status: getStatusPayload() });
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/domain-launcher') {
+      const body = await readJsonBody(req);
+      const tunnelName = String(body.tunnelName || 'infrabackup')
+        .replace(/[^a-zA-Z0-9_-]/g, '')
+        .slice(0, 40) || 'infrabackup';
+      const domain = String(body.domain || '').trim();
+      const bat = `@echo off
+title InfraBackup + Dominio (${domain || tunnelName})
+cd /d "%~dp0"
+start "InfraBackup UI" cmd /c "node ui/server.mjs"
+timeout /t 2 /nobreak >nul
+echo Iniciando tunel Cloudflare hacia http://127.0.0.1:4321 ...
+cloudflared tunnel run --url http://127.0.0.1:4321 ${tunnelName}
+pause
+`;
+      fs.writeFileSync(path.join(ROOT_DIR, 'Abrir-Con-Dominio.bat'), bat, 'utf8');
+      return sendJson(res, 200, { ok: true, file: 'Abrir-Con-Dominio.bat' });
     }
 
     sendJson(res, 404, { error: 'Ruta no encontrada' });
