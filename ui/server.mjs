@@ -435,6 +435,31 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true, status: getStatusPayload() });
     }
 
+    if (req.method === 'POST' && url.pathname === '/api/vault/delete-snapshot') {
+      const body = await readJsonBody(req);
+      const name = String(body.name || '').trim();
+      if (!name || !/^[a-zA-Z0-9_-]+$/.test(name)) {
+        return sendJson(res, 400, { error: 'Nombre de snapshot inválido.' });
+      }
+      const target = path.resolve(SNAPSHOTS_DIR, name);
+      if (!target.startsWith(path.resolve(SNAPSHOTS_DIR) + path.sep)) {
+        return sendJson(res, 403, { error: 'Ruta no permitida.' });
+      }
+      if (fs.existsSync(target)) {
+        fs.rmSync(target, { recursive: true, force: true });
+      }
+      return sendJson(res, 200, { ok: true, deleted: name, status: getStatusPayload() });
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/vault/purge') {
+      for (const dir of [SNAPSHOTS_DIR, LATEST_DIR, DECRYPTED_DIR]) {
+        if (fs.existsSync(dir)) {
+          fs.rmSync(dir, { recursive: true, force: true });
+        }
+      }
+      return sendJson(res, 200, { ok: true, status: getStatusPayload() });
+    }
+
     if (req.method === 'POST' && url.pathname === '/api/generate-github-action') {
       const file = generateGithubAction();
       return sendJson(res, 200, { ok: true, file, status: getStatusPayload() });

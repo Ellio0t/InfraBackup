@@ -892,6 +892,7 @@
                   <th data-i18n="thLayer">Capa</th>
                   <th data-i18n="thStatus">Estado</th>
                   <th data-i18n="thPath">Ubicación</th>
+                  <th style="text-align:right;" data-i18n="thAction">Acción</th>
                 </tr>
               </thead>
               <tbody id="detailsTableBody"></tbody>
@@ -1036,6 +1037,7 @@
             <h2 class="card-title" data-i18n="vaultTitle">Snapshots en Bóveda Local</h2>
             <p class="card-sub" data-i18n="vaultSub">Copias históricas cifradas con AES-256-GCM en backups/snapshots/.</p>
           </div>
+          <button class="btn btn-danger" onclick="purgeVault(this)" data-i18n="btnPurgeVault">Vaciar bóveda</button>
         </div>
         <div id="vaultSnapshotsList"></div>
       </div>
@@ -1781,14 +1783,18 @@
             <td>${t('localVault')}</td>
             <td><span class="pill pill-ok">${t('encrypted')}</span></td>
             <td><code>backups/snapshots/${snap}</code></td>
+            <td style="text-align:right;"><button class="btn btn-danger" style="padding:4px 10px;font-size:0.75rem;" onclick="deleteSnapshot('${snap}', this)">✕</button></td>
           </tr>`)
-        : [`<tr><td colspan="4" style="color:var(--muted);">${t('noSnapshots')}</td></tr>`];
+        : [`<tr><td colspan="5" style="color:var(--muted);">${t('noSnapshots')}</td></tr>`];
       document.getElementById('detailsTableBody').innerHTML = rows.join('');
 
       document.getElementById('vaultSnapshotsList').innerHTML = s.vault.snapshots.length
         ? s.vault.snapshots.map((snap) => `<div class="device-row" style="margin-bottom:8px;">
             <div><strong>${snap}</strong><div class="device-sub">backups/snapshots/${snap}</div></div>
-            <span class="pill pill-ok">${t('encrypted')}</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="pill pill-ok">${t('encrypted')}</span>
+              <button class="btn btn-danger" style="padding:5px 11px;font-size:0.78rem;" onclick="deleteSnapshot('${snap}', this)" data-i18n="btnDelete">Eliminar</button>
+            </div>
           </div>`).join('')
         : `<p style="color:var(--muted);">${t('noSnapshots')}</p>`;
 
@@ -1944,6 +1950,37 @@
       const res = await api('/api/clean-decrypted', { method: 'POST', body: '{}' });
       renderStatus(res.status);
       toast('OK', 'ok');
+    }
+
+    async function deleteSnapshot(name, btn) {
+      if (!confirm(`¿Eliminar permanentemente el snapshot "${name}" del disco?`)) return;
+      if (btn) btn.disabled = true;
+      try {
+        const res = await api('/api/vault/delete-snapshot', {
+          method: 'POST',
+          body: JSON.stringify({ name }),
+        });
+        renderStatus(res.status);
+        toast(`Snapshot ${name} eliminado`, 'ok');
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function purgeVault(btn) {
+      if (!confirm('¿Vaciar TODA la bóveda local (snapshots, latest y decrypted)? Esta acción no se puede deshacer.')) return;
+      if (btn) btn.disabled = true;
+      try {
+        const res = await api('/api/vault/purge', { method: 'POST', body: '{}' });
+        renderStatus(res.status);
+        toast('Bóveda local vaciada', 'ok');
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     async function generateAction(btn) {
