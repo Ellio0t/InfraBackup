@@ -1503,6 +1503,18 @@
       }
     };
 
+    const I18N_EXTRA = {
+      es: { thAction: 'Acción', btnDelete: 'Eliminar', btnPurgeVault: 'Vaciar bóveda' },
+      en: { thAction: 'Action', btnDelete: 'Delete', btnPurgeVault: 'Empty vault' },
+      de: { thAction: 'Aktion', btnDelete: 'Löschen', btnPurgeVault: 'Tresor leeren' },
+      fr: { thAction: 'Action', btnDelete: 'Supprimer', btnPurgeVault: 'Vider le coffre' },
+      ru: { thAction: 'Действие', btnDelete: 'Удалить', btnPurgeVault: 'Очистить сейф' },
+      tr: { thAction: 'İşlem', btnDelete: 'Sil', btnPurgeVault: 'Kasayı boşalt' },
+      zh: { thAction: '操作', btnDelete: '删除', btnPurgeVault: '清空保险库' },
+      hi: { thAction: 'कार्रवाई', btnDelete: 'हटाएं', btnPurgeVault: 'वॉल्ट खाली करें' }
+    };
+    for (const lang of Object.keys(I18N_EXTRA)) Object.assign(I18N[lang], I18N_EXTRA[lang]);
+
     let currentLang = localStorage.getItem('infrabackup_lang') || 'es';
     if (!I18N[currentLang]) currentLang = 'es';
 
