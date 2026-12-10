@@ -39,6 +39,8 @@
       --code-bg: rgba(255, 255, 255, 0.08);
       --pre-bg: #121212;
       --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --ew-elliot: #FFFFFF;
+      --ew-work: #A1A1AA;
     }
 
     html[data-theme="light"] {
@@ -62,6 +64,8 @@
       --code-bg: rgba(15, 23, 42, 0.06);
       --pre-bg: #F1F5F9;
       --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --ew-elliot: #11131A;
+      --ew-work: #52525B;
     }
 
     * { box-sizing: border-box; }
@@ -686,6 +690,66 @@
     code { background: var(--code-bg); padding: 2px 6px; border-radius: 5px; font-size: 0.82em; }
     pre { background: var(--pre-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; overflow-x: auto; font-size: 0.78rem; color: var(--text-body); }
 
+    /* ECOSYSTEM FOOTER & ELLIOTWORK BADGE */
+    .eco-footer {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .ew-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      text-decoration: none;
+      opacity: 0.9;
+      transition: opacity 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      max-width: 100%;
+    }
+    .ew-badge:hover {
+      opacity: 1;
+      border-color: var(--border-strong);
+      background: var(--card-inner);
+    }
+    .ew-prefix {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 400;
+      white-space: nowrap;
+    }
+    .ew-prism {
+      display: block;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+    .ew-badge:hover .ew-prism {
+      transform: scale(1.05);
+    }
+    .ew-wordmark {
+      display: inline-flex;
+      align-items: baseline;
+      font-size: 0.88rem;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+    .ew-wordmark .ew-e { color: var(--ew-elliot); font-weight: 700; }
+    .ew-wordmark .ew-w { color: var(--ew-work); font-weight: 400; }
+    .ew-wordmark .ew-dot { color: #FF7A45; font-weight: 800; }
+
+    @media (max-width: 640px) {
+      .eco-footer { justify-content: center; text-align: center; }
+    }
+
     @media (max-width: 1100px) {
       .bento { grid-template-columns: 1fr; }
       .mini-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
@@ -1187,6 +1251,19 @@
         <div id="connOutput"></div>
       </div>
     </section>
+
+    <footer class="eco-footer">
+      <span>InfraBackup · MIT Open Source</span>
+      <a class="ew-badge" href="https://elliotwork.web.app/?utm_source=infrabackup&utm_medium=ecosystem_footer" target="_blank" rel="noopener noreferrer">
+        <span class="ew-prefix" data-i18n="byPrefix">Un producto de</span>
+        <svg class="ew-prism" viewBox="0 0 64 64" fill="none" aria-hidden="true" width="20" height="20">
+          <rect x="1" y="1" width="62" height="62" rx="16" fill="#11131A" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
+          <path d="M34 15H12V49H23" stroke="#F4F4F5" stroke-width="5.8" stroke-linecap="square" stroke-linejoin="bevel" />
+          <path d="M19 32H26L33 49L41 25L49 49L55 15" stroke="#FF7A45" stroke-width="5.8" stroke-linecap="square" stroke-linejoin="bevel" />
+        </svg>
+        <span class="ew-wordmark"><span class="ew-e">elliot</span><span class="ew-w">work</span><span class="ew-dot">.</span></span>
+      </a>
+    </footer>
   </div>
 
   <div id="toastContainer" class="toast-container"></div>
@@ -1504,14 +1581,14 @@
     };
 
     const I18N_EXTRA = {
-      es: { thAction: 'Acción', btnDelete: 'Eliminar', btnPurgeVault: 'Vaciar bóveda' },
-      en: { thAction: 'Action', btnDelete: 'Delete', btnPurgeVault: 'Empty vault' },
-      de: { thAction: 'Aktion', btnDelete: 'Löschen', btnPurgeVault: 'Tresor leeren' },
-      fr: { thAction: 'Action', btnDelete: 'Supprimer', btnPurgeVault: 'Vider le coffre' },
-      ru: { thAction: 'Действие', btnDelete: 'Удалить', btnPurgeVault: 'Очистить сейф' },
-      tr: { thAction: 'İşlem', btnDelete: 'Sil', btnPurgeVault: 'Kasayı boşalt' },
-      zh: { thAction: '操作', btnDelete: '删除', btnPurgeVault: '清空保险库' },
-      hi: { thAction: 'कार्रवाई', btnDelete: 'हटाएं', btnPurgeVault: 'वॉल्ट खाली करें' }
+      es: { thAction: 'Acción', btnDelete: 'Eliminar', btnPurgeVault: 'Vaciar bóveda', byPrefix: 'Un producto de' },
+      en: { thAction: 'Action', btnDelete: 'Delete', btnPurgeVault: 'Empty vault', byPrefix: 'A product by' },
+      de: { thAction: 'Aktion', btnDelete: 'Löschen', btnPurgeVault: 'Tresor leeren', byPrefix: 'Ein Produkt von' },
+      fr: { thAction: 'Action', btnDelete: 'Supprimer', btnPurgeVault: 'Vider le coffre', byPrefix: 'Un produit de' },
+      ru: { thAction: 'Действие', btnDelete: 'Удалить', btnPurgeVault: 'Очистить сейф', byPrefix: 'Продукт от' },
+      tr: { thAction: 'İşlem', btnDelete: 'Sil', btnPurgeVault: 'Kasayı boşalt', byPrefix: 'Geliştiren' },
+      zh: { thAction: '操作', btnDelete: '删除', btnPurgeVault: '清空保险库', byPrefix: '产品来自' },
+      hi: { thAction: 'कार्रवाई', btnDelete: 'हटाएं', btnPurgeVault: 'वॉल्ट खाली करें', byPrefix: 'एक उत्पाद' }
     };
     for (const lang of Object.keys(I18N_EXTRA)) Object.assign(I18N[lang], I18N_EXTRA[lang]);
 
